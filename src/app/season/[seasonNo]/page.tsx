@@ -2,8 +2,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { SEASONS_DATA, getSeasonByNo, getAdjacentSeasons } from '@/entities/participant/server';
-import { ParticipantCard, buildSeasonJsonLd, toParticipantCardData } from '@/entities/participant';
-import { getSiteUrl } from '@/shared/config/site';
+import {
+  ParticipantCard,
+  buildSeasonJsonLd,
+  buildSeasonTitle,
+  buildSeasonDescription,
+  toParticipantCardData,
+} from '@/entities/participant';
+import { buildOpenGraph, getSiteUrl } from '@/shared/config/site';
 import JsonLd from '@/shared/ui/JsonLd';
 
 function formatDate(dateStr: string): string {
@@ -26,14 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const base = getSiteUrl();
   const url = `${base}/season/${season.seasonNo}`;
-  const title = `나는 SOLO ${season.seasonNo}기 출연자 프로필 | ${season.label}`;
-  const description = `나는 SOLO ${season.label} 출연자 ${season.participants.length}명 직업, 나이, 지역, 특징 총정리. ${season.participants.map((p) => p.handle).join('·')} 프로필 확인.`;
+  const title = buildSeasonTitle(season);
+  const description = buildSeasonDescription(season);
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url },
+    openGraph: buildOpenGraph({ title, description, url }),
   };
 }
 

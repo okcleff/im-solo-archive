@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSiteUrl } from "@/shared/config/site";
+import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 
 const BASE = getSiteUrl();
 const CONTACT_EMAIL = "imsoloarchive@gmail.com";
@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   description:
     "나는 SOLO 아카이브 개인정보처리방침 — 수집 항목, 이용 목적, 쿠키 및 웹 분석, 국외 이전, 정보주체의 권리 안내.",
   alternates: { canonical: `${BASE}/privacy` },
+  openGraph: buildOpenGraph({
+    title: "개인정보처리방침",
+    description:
+      "나는 SOLO 아카이브 개인정보처리방침 — 수집 항목, 이용 목적, 쿠키 및 웹 분석, 국외 이전, 정보주체의 권리 안내.",
+    url: `${BASE}/privacy`,
+  }),
   robots: { index: true, follow: true },
 };
 

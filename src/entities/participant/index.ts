@@ -39,6 +39,14 @@ export {
   type FinalChoiceStatus,
 } from './lib/selectors';
 export { getSourceName, getSourceHost } from './lib/sources';
+export {
+  getSeasonTheme,
+  getMutualCouples,
+  buildParticipantTitle,
+  buildParticipantDescription,
+  buildSeasonTitle,
+  buildSeasonDescription,
+} from './lib/seo';
 export { default as ParticipantCard } from './ui/ParticipantCard';
 export { default as ParticipantDetailsSections } from './ui/ParticipantDetailsSections';
 export { default as ParticipantSourceList } from './ui/ParticipantSourceList';

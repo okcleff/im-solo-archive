@@ -8,10 +8,10 @@ import {
   getSameHandleParticipants,
 } from "@/entities/participant/server";
 import {
-  formatKoreanAge,
   formatAgeWithBirthYear,
+  buildParticipantTitle,
+  buildParticipantDescription,
   getParticipantUrl,
-  getParticipantSummary,
   getAdjacentParticipants,
   getFinalChoiceStatus,
   buildPersonJsonLd,
@@ -19,7 +19,7 @@ import {
   type Participant,
   type FinalChoiceStatus,
 } from "@/entities/participant";
-import { getSiteUrl } from "@/shared/config/site";
+import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 import { getCurrentYear } from "@/shared/lib/utils";
 import JsonLd from "@/shared/ui/JsonLd";
 
@@ -39,29 +39,24 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { seasonNo, gender, handle } = await params;
+  const season = getSeasonByNo(SEASONS_DATA, Number(seasonNo));
   const p = getParticipantByRoute(
     SEASONS_DATA,
     Number(seasonNo),
     gender,
     handle,
   );
-  if (!p) return {};
+  if (!season || !p) return {};
 
-  const base = getSiteUrl();
-  const url = `${base}${getParticipantUrl(p)}`;
-  const age = formatKoreanAge(p.profile.birthYear, getCurrentYear());
-  const summary = getParticipantSummary(p);
-  const title = `${p.handle} (나는 SOLO ${p.seasonNo}기) 프로필`;
-  const fallbackDescription = `나는 SOLO ${p.seasonNo}기 ${p.gender === "M" ? "남" : "여"} 출연자 ${p.handle}. ${age !== "미공개" ? `${age} · ` : ""}${summary}`;
-  const description = p.bio
-    ? p.bio.slice(0, 157) + (p.bio.length > 157 ? "..." : "")
-    : fallbackDescription;
+  const url = `${getSiteUrl()}${getParticipantUrl(p)}`;
+  const title = buildParticipantTitle(p);
+  const description = buildParticipantDescription(season, p, getCurrentYear());
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "profile" },
+    openGraph: buildOpenGraph({ title, description, url, type: "profile" }),
   };
 }
 
@@ -174,7 +169,6 @@ export default async function ParticipantPage({ params }: Props) {
 
   const base = getSiteUrl();
   const ageText = formatAgeWithBirthYear(p.profile.birthYear, getCurrentYear());
-  const summary = getParticipantSummary(p);
   const finalChoice = getFinalChoiceStatus(season, p);
   const { prev, next } = getAdjacentParticipants(season, p);
   const sameSeasonParticipants = season.participants.filter(
@@ -185,7 +179,11 @@ export default async function ParticipantPage({ params }: Props) {
   const sameHandleVisible = sameHandleParticipants.slice(0, SAME_HANDLE_VISIBLE);
   const sameHandleRest = sameHandleParticipants.slice(SAME_HANDLE_VISIBLE);
 
-  const jsonLd = buildPersonJsonLd({ base, participant: p, summary });
+  const jsonLd = buildPersonJsonLd({
+    base,
+    participant: p,
+    summary: buildParticipantDescription(season, p, getCurrentYear()),
+  });
   const isMale = p.gender === "M";
   const accentBadge = isMale
     ? "bg-info text-info-content"

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SEASONS_DATA, SHOW_INFO } from "@/entities/participant/server";
 import { buildHomeJsonLd, toSeasonCardData } from "@/entities/participant";
-import { getSiteUrl } from "@/shared/config/site";
+import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 import JsonLd from "@/shared/ui/JsonLd";
 import { ClientHome } from "@/widgets/home-interactive";
 
@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   title: `나는 SOLO(나는 솔로) 역대 기수별 출연자 아카이브 | 출연자 프로필 총정리`,
   description: `나는 솔로(나는 SOLO·나는솔로) 역대 출연자를 기수별로 총정리. 1기부터 최신 기수까지 출연자 직업, 나이, 지역, 특징을 한눈에 검색하세요.`,
   alternates: { canonical: BASE },
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: `나는 SOLO(나는 솔로) 역대 기수별 출연자 아카이브`,
     description:
       "나는 솔로(나는 SOLO) 역대 출연자를 기수별로 검색하고 비교하세요. 직업·나이·지역·특징 총정리.",
     url: BASE,
-  },
+  }),
 };
 
 const latestSeason = SEASONS_DATA[0];
