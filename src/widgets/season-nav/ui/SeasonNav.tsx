@@ -2,14 +2,22 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { SeasonNavItem } from '@/entities/participant';
 
 interface Props {
   seasons: SeasonNavItem[];
-  currentSeasonNo?: number;
 }
 
-export default function SeasonNav({ seasons, currentSeasonNo }: Props) {
+/** `/season/22`, `/season/22/f/영숙` → 22. 기수 페이지가 아니면 `null` */
+function getSeasonNoFromPath(pathname: string | null): number | null {
+  const match = pathname?.match(/^\/season\/(\d+)(?:\/|$)/);
+  return match ? Number(match[1]) : null;
+}
+
+export default function SeasonNav({ seasons }: Props) {
+  // 레이아웃은 라우트 파라미터를 모르므로 현재 경로에서 기수를 읽는다.
+  const currentSeasonNo = getSeasonNoFromPath(usePathname());
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const latestSeasonNo = seasons[0]?.seasonNo;
@@ -73,16 +81,20 @@ export default function SeasonNav({ seasons, currentSeasonNo }: Props) {
                   key={s.seasonNo}
                   href={`/season/${s.seasonNo}`}
                   onClick={close}
-                  className={
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`tabular relative grid h-10 place-items-center rounded-lg border text-sm font-bold transition-colors duration-150 ${
                     isCurrent
-                      ? 'btn btn-primary btn-sm relative h-10 min-h-10 rounded-lg px-0 tabular'
-                      : 'btn btn-ghost btn-sm relative h-10 min-h-10 rounded-lg border hairline px-0 font-semibold tabular'
-                  }
+                      ? 'border-base-content bg-base-content text-base-100'
+                      : 'border-base-300 text-base-content hover:border-base-content'
+                  }`}
                 >
-                  {isLatest && !isCurrent ? (
+                  {isLatest ? (
                     <span
-                      className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-base-content"
-                      aria-label="최신 기수" title="최신 기수"
+                      className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${
+                        isCurrent ? 'bg-base-100' : 'bg-base-content'
+                      }`}
+                      aria-label="최신 기수"
+                      title="최신 기수"
                     />
                   ) : null}
                   {s.seasonNo}
