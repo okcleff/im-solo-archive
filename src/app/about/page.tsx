@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SEASONS_DATA, SHOW_INFO } from "@/entities/participant/server";
-import { getSiteUrl } from "@/shared/config/site";
+import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 
 const BASE = getSiteUrl();
 const CONTACT_EMAIL = "imsoloarchive@gmail.com";
@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   description:
     "나는 SOLO(나는 솔로) 역대 기수별 출연자 아카이브 소개 — 데이터 출처, 운영 원칙, 정정·제보 안내.",
   alternates: { canonical: `${BASE}/about` },
+  openGraph: buildOpenGraph({
+    title: "사이트 소개",
+    description:
+      "나는 SOLO(나는 솔로) 역대 기수별 출연자 아카이브 소개 — 데이터 출처, 운영 원칙, 정정·제보 안내.",
+    url: `${BASE}/about`,
+  }),
   robots: { index: true, follow: true },
 };
 
@@ -19,7 +25,7 @@ export default function AboutPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-(--font-title) tracking-tight">
+      <h1 className="text-3xl font-bold tracking-tight">
         사이트 소개
       </h1>
       <p className="mt-4 text-sm sm:text-base leading-relaxed text-base-content/75">

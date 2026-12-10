@@ -1,65 +1,74 @@
 "use client";
 
-import { useState } from "react";
-import type { Season } from "@/entities/participant";
+import { useEffect, useRef, useState } from "react";
+import type { SeasonNavItem } from "@/entities/participant";
 import { trackSeasonTabClick } from "@/shared/analytics/events";
 
 interface Props {
-  seasons: Season[];
+  seasons: SeasonNavItem[];
   selectedSeasonNo: number;
   onChange: (seasonNo: number) => void;
 }
 
+/**
+ * 기수 선택 칩. 평소에는 가로 스크롤 한 줄, "전체"를 누르면 줄바꿈해 모두 펼친다.
+ */
 export default function SeasonTabs({
   seasons,
   selectedSeasonNo,
   onChange,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
   const sorted = [...seasons].sort((a, b) => b.seasonNo - a.seasonNo);
 
-  return (
-    <div className="px-4 pt-5 pb-2">
-      <div className="max-w-6xl mx-auto space-y-2">
-        <div className="flex justify-end">
-          <button
-            onClick={() => setExpanded((v) => !v)}
-            className="text-xs text-(--color-base-content)/50 hover:text-base-content transition-colors cursor-pointer"
-          >
-            {expanded ? "접기 ▲" : "전체 보기 ▼"}
-          </button>
-        </div>
+  // 선택된 기수가 가로 스크롤 밖에 있으면 보이는 위치로 옮긴다.
+  useEffect(() => {
+    if (expanded) return;
+    const el = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    el?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [selectedSeasonNo, expanded]);
 
-        <div
-          role="tablist"
-          aria-label="기수 선택"
-          className={`grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-2 overflow-hidden transition-[max-height] duration-300 ease-in-out ${
-            expanded ? "max-h-[500px]" : "max-h-[42px]"
-          }`}
-        >
-          {sorted.map((s) => {
-            const active = s.seasonNo === selectedSeasonNo;
-            return (
-              <button
-                key={s.seasonNo}
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  onChange(s.seasonNo);
-                  trackSeasonTabClick(s.seasonNo);
-                }}
-                className={`rounded-lg border py-2.5 text-sm font-semibold transition-all duration-150 cursor-pointer ${
-                  active
-                    ? "border-(--color-base-content) bg-(--color-base-content) text-(--color-base-100)"
-                    : "border-(--color-base-300) bg-(--color-base-100) text-base-content hover:border-(--color-base-content)/40 hover:bg-(--color-base-200)"
-                }`}
-              >
-                {s.seasonNo}
-              </button>
-            );
-          })}
-        </div>
+  return (
+    <div className="flex items-start gap-2">
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-label="기수 선택"
+        className={`-mx-1 flex flex-1 gap-1.5 px-1 py-0.5 ${
+          expanded ? "flex-wrap" : "overflow-x-auto scrollbar-hide"
+        }`}
+      >
+        {sorted.map((s) => {
+          const active = s.seasonNo === selectedSeasonNo;
+          return (
+            <button
+              key={s.seasonNo}
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                onChange(s.seasonNo);
+                trackSeasonTabClick(s.seasonNo);
+              }}
+              className={`tabular h-9 shrink-0 cursor-pointer rounded-full border px-3.5 text-sm font-bold transition-colors duration-150 ${
+                active
+                  ? "border-base-content bg-base-content text-base-100"
+                  : "hairline bg-base-100 text-base-content hover:border-base-content"
+              }`}
+            >
+              {s.seasonNo}기
+            </button>
+          );
+        })}
       </div>
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+        className="h-9 shrink-0 cursor-pointer px-1 text-[13px] font-semibold text-ink-2 hover:text-base-content"
+      >
+        {expanded ? "접기" : "전체"}
+      </button>
     </div>
   );
 }

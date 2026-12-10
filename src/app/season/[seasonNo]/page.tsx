@@ -2,13 +2,22 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { SEASONS_DATA, getSeasonByNo, getAdjacentSeasons } from '@/entities/participant/server';
-import { ParticipantCard, buildSeasonJsonLd } from '@/entities/participant';
-import { getSiteUrl } from '@/shared/config/site';
+import {
+  ParticipantCard,
+  CoupleDiagram,
+  buildSeasonJsonLd,
+  buildSeasonTitle,
+  buildSeasonDescription,
+  getMutualCouples,
+  getSeasonTheme,
+  toParticipantCardData,
+} from '@/entities/participant';
+import { buildOpenGraph, getSiteUrl } from '@/shared/config/site';
 import JsonLd from '@/shared/ui/JsonLd';
 
 function formatDate(dateStr: string): string {
   const [y, m, d] = dateStr.split('-');
-  return `${y}년 ${Number(m)}월 ${Number(d)}일`;
+  return `${y}.${m}.${d}`;
 }
 
 interface Props {
@@ -26,14 +35,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const base = getSiteUrl();
   const url = `${base}/season/${season.seasonNo}`;
-  const title = `나는 SOLO ${season.seasonNo}기 출연자 프로필 | ${season.label}`;
-  const description = `나는 SOLO ${season.label} 출연자 ${season.participants.length}명 직업, 나이, 지역, 특징 총정리. ${season.participants.map((p) => p.handle).join('·')} 프로필 확인.`;
+  const title = buildSeasonTitle(season);
+  const description = buildSeasonDescription(season);
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url },
+    openGraph: buildOpenGraph({ title, description, url }),
   };
 }
 
@@ -44,91 +53,123 @@ export default async function SeasonPage({ params }: Props) {
 
   const base = getSiteUrl();
   const isLatestSeason = season.seasonNo === SEASONS_DATA[0].seasonNo;
+  const theme = getSeasonTheme(season);
+  const couples = getMutualCouples(season);
   const males = season.participants.filter((p) => p.gender === 'M');
   const females = season.participants.filter((p) => p.gender === 'F');
   const { prev, next } = getAdjacentSeasons(SEASONS_DATA, season.seasonNo);
+  const firstEp = season.episodes[0];
+  const lastEp = season.episodes[season.episodes.length - 1];
 
   const jsonLd = buildSeasonJsonLd({ base, season });
+
+  const board = (title: string, list: typeof males) =>
+    list.length > 0 ? (
+      <section aria-label={title}>
+        <h2 className="section-title">
+          {title} <span className="tabular font-semibold text-ink-3">{list.length}</span>
+        </h2>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          {list.map((p) => (
+            <ParticipantCard
+              key={p.handle}
+              participant={toParticipantCardData(p, season)}
+              asLink
+            />
+          ))}
+        </div>
+      </section>
+    ) : null;
 
   return (
     <>
       <JsonLd data={jsonLd} />
 
-      <section className="px-4 pt-8 sm:pt-12">
-        <div className="hero max-w-6xl mx-auto rounded-[2rem] glass-panel">
-          <div className="hero-content w-full flex-col items-start gap-5 px-6 py-8 sm:px-9 sm:py-10">
-          <Link href="/" className="btn btn-ghost btn-sm -ml-3">
+      <div className="mx-auto max-w-5xl px-5 sm:px-6">
+        <header className="pt-5 sm:pt-12">
+          <Link href="/#season-index" className="text-[13px] font-semibold text-ink-2 hover:text-base-content">
             ← 전체 기수
           </Link>
-          <h1 className="mt-3 text-4xl sm:text-5xl font-(--font-title) tracking-tight">나는 SOLO {season.seasonNo}기</h1>
-          <p className="mt-2 text-base-content/68">{season.label}</p>
-          <div className="mt-5 flex flex-col gap-1.5 text-sm text-base-content/70">
-            <p>
-              <span className="font-semibold text-base-content">방영 회차</span>
-              {" "}EP {season.episodes[0].ep} ~ {season.episodes[season.episodes.length - 1].ep}
-            </p>
-            <p>
-              <span className="font-semibold text-base-content">방영 기간</span>
-              {" "}{formatDate(season.episodes[0].airDate)} ~ {formatDate(season.episodes[season.episodes.length - 1].airDate)}
-            </p>
-          </div>
-          </div>
-        </div>
-      </section>
+          <h1 className="mt-4">
+            <span className="display-name tabular block text-[88px] sm:text-[128px]">
+              {season.seasonNo}기
+            </span>
+            <span className="mt-2 block text-2xl font-extrabold tracking-[-0.03em] text-ink-2 sm:text-3xl">
+              {theme ?? '나는 SOLO'}
+              <span className="sr-only"> 나는 SOLO {season.seasonNo}기 출연자</span>
+            </span>
+          </h1>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-10">
-        {isLatestSeason ? (
-          <p className="rounded-lg border border-base-300 bg-base-200/60 px-4 py-3 text-sm leading-relaxed text-base-content/70">
-            <span aria-hidden="true">ⓘ </span>
-            현재 방영 중인 최신 기수 출연자 정보는 해당 기수가
-            종영된 이후 순차적으로 업데이트됩니다.
+          <dl className="mt-6 grid grid-cols-3 border-y hairline">
+            <div className="py-3">
+              <dt className="text-xs text-ink-3">출연자</dt>
+              <dd className="tabular mt-0.5 text-lg font-extrabold">
+                {season.participants.length}명
+              </dd>
+            </div>
+            <div className="border-l hairline py-3 pl-3">
+              <dt className="text-xs text-ink-3">최종 커플</dt>
+              <dd className={`tabular mt-0.5 text-lg font-extrabold ${couples.length > 0 ? 'text-accent' : ''}`}>
+                {couples.length}쌍
+              </dd>
+            </div>
+            <div className="border-l hairline py-3 pl-3">
+              <dt className="text-xs text-ink-3">방영 회차</dt>
+              <dd className="tabular mt-0.5 text-lg font-extrabold">
+                {firstEp.ep}–{lastEp.ep}회
+              </dd>
+            </div>
+          </dl>
+          <p className="tabular mt-2 text-xs text-ink-3">
+            {formatDate(firstEp.airDate)} ~ {formatDate(lastEp.airDate)} 방영
           </p>
-        ) : null}
 
-        {males.length > 0 ? (
-          <section>
-            <h2 className="section-title mb-4 flex items-center gap-2">
-              <span className="badge badge-info badge-xs" />남자 출연자 ({males.length}명)
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-              {males.map((p) => (
-                <ParticipantCard key={p.handle} participant={p} asLink />
-              ))}
-            </div>
-          </section>
-        ) : null}
+          {isLatestSeason ? (
+            <p className="mt-4 text-[13px] text-ink-2">
+              방영 중인 기수는 방송 진행에 따라 출연자 정보가 순차적으로
+              업데이트됩니다.
+            </p>
+          ) : null}
+        </header>
 
-        {females.length > 0 ? (
-          <section>
-            <h2 className="section-title mb-4 flex items-center gap-2">
-              <span className="badge badge-secondary badge-xs" />여자 출연자 ({females.length}명)
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-              {females.map((p) => (
-                <ParticipantCard key={p.handle} participant={p} asLink />
-              ))}
-            </div>
-          </section>
-        ) : null}
+        <section aria-labelledby="final-choice-heading" className="mt-12">
+          <h2 id="final-choice-heading" className="section-title">
+            최종 선택
+          </h2>
+          <div className="mx-auto mt-4 max-w-xl">
+            <CoupleDiagram season={season} />
+          </div>
+        </section>
+
+        <div className="mt-14 space-y-10">
+          {board('남자 출연자', males)}
+          {board('여자 출연자', females)}
+        </div>
 
         {/* 기수 간 순차 이동 링크: 크롤러가 한 기수에서 인접 기수로 이어갈 수 있게 한다. */}
-        <nav
-          aria-label="기수 이동"
-          className="flex flex-col gap-3 border-t border-base-300 pt-6 sm:flex-row sm:items-center sm:justify-between"
-        >
+        <nav aria-label="기수 이동" className="mt-14 grid grid-cols-2 border-y hairline">
           {prev ? (
-            <Link href={`/season/${prev.seasonNo}`} className="btn btn-ghost btn-sm justify-start border border-base-300">
-              ← 나는 SOLO {prev.seasonNo}기 출연자
+            <Link href={`/season/${prev.seasonNo}`} className="group flex flex-col border-r hairline py-4 pr-3">
+              <span className="text-xs text-ink-3">이전 기수</span>
+              <span className="tabular mt-0.5 text-lg font-extrabold group-hover:underline">
+                {prev.seasonNo}기
+                {getSeasonTheme(prev) ? (
+                  <span className="ml-1.5 text-sm font-semibold text-ink-2">{getSeasonTheme(prev)}</span>
+                ) : null}
+              </span>
             </Link>
           ) : (
             <span />
           )}
-          <Link href="/#season-index" className="btn btn-ghost btn-sm border border-base-300">
-            전체 기수 목록
-          </Link>
           {next ? (
-            <Link href={`/season/${next.seasonNo}`} className="btn btn-ghost btn-sm justify-end border border-base-300">
-              나는 SOLO {next.seasonNo}기 출연자 →
+            <Link href={`/season/${next.seasonNo}`} className="group flex flex-col items-end py-4 pl-3 text-right">
+              <span className="text-xs text-ink-3">다음 기수</span>
+              <span className="tabular mt-0.5 text-lg font-extrabold group-hover:underline">
+                {next.seasonNo}기
+                {getSeasonTheme(next) ? (
+                  <span className="ml-1.5 text-sm font-semibold text-ink-2">{getSeasonTheme(next)}</span>
+                ) : null}
+              </span>
             </Link>
           ) : (
             <span />

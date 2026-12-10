@@ -17,9 +17,9 @@ export default function ThemeToggle() {
 
   return (
     <button
-      onClick={() => setTheme(isDark ? 'bumblebee' : 'forest')}
+      onClick={() => setTheme(isDark ? 'solo-light' : 'solo-dark')}
       aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
-      className="btn btn-square btn-ghost btn-sm border border-base-300 hover:border-base-content/20"
+      className="btn btn-square btn-ghost btn-sm text-ink-2 hover:text-base-content"
     >
       {isDark ? (
         <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">

@@ -1,4 +1,4 @@
-import type { Participant } from '@/entities/participant';
+import type { ParticipantCardData } from '@/entities/participant';
 
 /**
  * 검색 비교를 위해 문자열을 소문자 + 단일 공백 형태로 정규화한다.
@@ -35,11 +35,11 @@ function parseSeasonAndKeyword(query: string): { seasonNo: number | null; keywor
  * @param gender `all`, `M`, `F` 중 하나를 기대
  * @param query 자유 입력 검색어
  */
-export function filterParticipants(
-  participants: Participant[],
+export function filterParticipants<T extends ParticipantCardData>(
+  participants: T[],
   gender: string,
   query: string,
-): Participant[] {
+): T[] {
   const { seasonNo, keyword } = parseSeasonAndKeyword(query);
   const keywordTokens = keyword ? keyword.split(' ') : [];
 

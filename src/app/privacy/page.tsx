@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSiteUrl } from "@/shared/config/site";
+import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 
 const BASE = getSiteUrl();
 const CONTACT_EMAIL = "imsoloarchive@gmail.com";
@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   description:
     "나는 SOLO 아카이브 개인정보처리방침 — 수집 항목, 이용 목적, 쿠키 및 웹 분석, 국외 이전, 정보주체의 권리 안내.",
   alternates: { canonical: `${BASE}/privacy` },
+  openGraph: buildOpenGraph({
+    title: "개인정보처리방침",
+    description:
+      "나는 SOLO 아카이브 개인정보처리방침 — 수집 항목, 이용 목적, 쿠키 및 웹 분석, 국외 이전, 정보주체의 권리 안내.",
+    url: `${BASE}/privacy`,
+  }),
   robots: { index: true, follow: true },
 };
 
@@ -38,7 +44,7 @@ function Section({
 export default function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-(--font-title) tracking-tight">
+      <h1 className="text-3xl font-bold tracking-tight">
         개인정보처리방침
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-base-content/70">

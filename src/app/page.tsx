@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SEASONS_DATA, SHOW_INFO } from "@/entities/participant/server";
-import { buildHomeJsonLd } from "@/entities/participant";
-import { getSiteUrl } from "@/shared/config/site";
+import {
+  buildHomeJsonLd,
+  getMutualCouples,
+  getSeasonTheme,
+  toSeasonCardData,
+} from "@/entities/participant";
+import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 import JsonLd from "@/shared/ui/JsonLd";
 import { ClientHome } from "@/widgets/home-interactive";
 
@@ -12,12 +17,12 @@ export const metadata: Metadata = {
   title: `나는 SOLO(나는 솔로) 역대 기수별 출연자 아카이브 | 출연자 프로필 총정리`,
   description: `나는 솔로(나는 SOLO·나는솔로) 역대 출연자를 기수별로 총정리. 1기부터 최신 기수까지 출연자 직업, 나이, 지역, 특징을 한눈에 검색하세요.`,
   alternates: { canonical: BASE },
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: `나는 SOLO(나는 솔로) 역대 기수별 출연자 아카이브`,
     description:
       "나는 솔로(나는 SOLO) 역대 출연자를 기수별로 검색하고 비교하세요. 직업·나이·지역·특징 총정리.",
     url: BASE,
-  },
+  }),
 };
 
 const latestSeason = SEASONS_DATA[0];
@@ -25,6 +30,47 @@ const totalParticipants = SEASONS_DATA.reduce(
   (sum, s) => sum + s.participants.length,
   0,
 );
+const HOME_SEASONS = toSeasonCardData(SEASONS_DATA);
+
+const seasonIndex = SEASONS_DATA.map((s) => ({
+  seasonNo: s.seasonNo,
+  theme: getSeasonTheme(s),
+  couples: getMutualCouples(s).length,
+  year: s.episodes[0]?.airDate.slice(0, 4) ?? "",
+}));
+
+/** GA4 조회 상위 기수 (2026-09-01 ~ 12-09 기준). 주기적으로 갱신한다. */
+const POPULAR_SEASON_NOS = [7, 22, 16, 23, 1, 10, 28];
+const popularSeasons = POPULAR_SEASON_NOS.filter((no) =>
+  SEASONS_DATA.some((s) => s.seasonNo === no),
+);
+const dolsingSeasons = SEASONS_DATA.filter((s) =>
+  getSeasonTheme(s)?.includes("돌싱"),
+)
+  .map((s) => s.seasonNo)
+  .sort((a, b) => a - b);
+
+function QuickLinks({ label, seasonNos }: { label: string; seasonNos: number[] }) {
+  if (seasonNos.length === 0) return null;
+  return (
+    <div className="flex items-baseline gap-3">
+      <span className="w-14 shrink-0 text-[13px] text-ink-3">{label}</span>
+      <ul className="flex flex-wrap gap-x-3 gap-y-1">
+        {seasonNos.map((no) => (
+          <li key={no}>
+            <Link
+              href={`/season/${no}`}
+              prefetch={false}
+              className="tabular text-sm font-bold underline decoration-base-300 decoration-2 underline-offset-4 hover:decoration-current"
+            >
+              {no}기
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const FAQ = [
   {
@@ -67,86 +113,108 @@ export default async function HomePage({ searchParams }: Props) {
     <>
       <JsonLd data={homeJsonLd} />
 
-      <header className="max-w-6xl mx-auto px-4 pt-8 pb-2">
-        <h1 className="text-2xl sm:text-3xl font-(--font-title) tracking-tight">
-          나는 SOLO 역대 기수별 출연자 아카이브
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm sm:text-base text-base-content/68">
-          1기부터 최신 {latestSeason.seasonNo}기까지, 나는 솔로(나는 SOLO·나는솔로)
-          역대 출연자를 기수별로 정리했습니다. 출연자 직업·나이·지역·특징을 한눈에
-          검색하고 비교해 보세요.
-        </p>
-      </header>
+      <div className="mx-auto max-w-6xl">
+        <header className="px-5 pt-7 pb-5 sm:px-6 sm:pt-14 sm:pb-8">
+          <h1 className="max-w-2xl text-[28px] font-extrabold leading-[1.2] tracking-[-0.04em] sm:text-[44px]">
+            나는 SOLO 역대 출연자,
+            <br />
+            기수별로 한눈에
+          </h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-2">
+            1기부터 {latestSeason.seasonNo}기까지 {totalParticipants}명의 직업,
+            나이, 지역과 최종 선택 결과를 정리한 나는 솔로(나는SOLO) 팬 아카이브입니다.
+          </p>
+          <nav aria-label="기수 바로가기" className="mt-4 space-y-1">
+            <QuickLinks label="인기 기수" seasonNos={popularSeasons} />
+            <QuickLinks label="돌싱특집" seasonNos={dolsingSeasons} />
+          </nav>
+        </header>
 
-      <div className="max-w-6xl mx-auto">
         <ClientHome
-          seasons={SEASONS_DATA}
+          seasons={HOME_SEASONS}
           initialSeasonNo={initialSeasonNo}
           initialGender={initialGender}
           initialQuery={initialQuery}
         />
+
+        {/* 전 기수 페이지로 가는 정적 링크 인덱스.
+            기수 탭·출연자 카드는 클라이언트 상태로 동작하므로, 크롤러가 기수별
+            페이지에 도달할 수 있는 경로를 HTML에 항상 남겨둔다. */}
+        <section
+          id="season-index"
+          aria-labelledby="season-index-heading"
+          className="mt-10 scroll-mt-20 px-5 sm:px-6"
+        >
+          <h2
+            id="season-index-heading"
+            className="text-[22px] font-extrabold tracking-[-0.03em]"
+          >
+            기수별 출연자 페이지
+          </h2>
+          <p className="mt-1 text-[13px] text-ink-3">
+            기수를 누르면 출연자 전원과 최종 선택 결과를 볼 수 있습니다.
+          </p>
+
+          <table className="mt-4 w-full border-t hairline text-sm">
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">기수</th>
+                <th scope="col">특집</th>
+                <th scope="col">최종 커플</th>
+                <th scope="col">방영 연도</th>
+              </tr>
+            </thead>
+            <tbody>
+              {seasonIndex.map((row) => (
+                <tr key={row.seasonNo} className="border-b hairline">
+                  <th scope="row" className="py-0 text-left font-normal">
+                    <Link
+                      href={`/season/${row.seasonNo}`}
+                      prefetch={false}
+                      className="tabular flex h-11 items-center text-base font-extrabold tracking-[-0.02em] hover:underline"
+                    >
+                      나는 SOLO {row.seasonNo}기
+                      <span className="sr-only"> 출연자</span>
+                    </Link>
+                  </th>
+                  <td className="text-ink-2">{row.theme ?? ""}</td>
+                  <td className={`tabular text-right ${row.couples > 0 ? "font-bold text-accent" : "text-ink-3"}`}>
+                    {row.couples > 0 ? `♥ ${row.couples}쌍` : "커플 없음"}
+                  </td>
+                  <td className="tabular hidden w-20 text-right text-ink-3 sm:table-cell">
+                    {row.year}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section
+          aria-labelledby="faq-heading"
+          className="mt-14 px-5 pb-4 sm:px-6"
+        >
+          <h2
+            id="faq-heading"
+            className="text-[22px] font-extrabold tracking-[-0.03em]"
+          >
+            자주 묻는 질문
+          </h2>
+          <div className="mt-3 border-t hairline">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group border-b hairline">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-bold">
+                  {item.q}
+                  <span aria-hidden="true" className="text-ink-3 transition-transform duration-150 group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="pb-4 text-sm leading-relaxed text-ink-2">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </div>
-
-      {/* 전 기수 페이지로 가는 정적 링크 인덱스.
-          기수 탭·출연자 카드는 클라이언트 상태로 동작하므로, 크롤러가 기수별
-          페이지에 도달할 수 있는 경로를 HTML에 항상 남겨둔다. */}
-      <section
-        id="season-index"
-        aria-labelledby="season-index-heading"
-        className="max-w-6xl mx-auto px-4 mt-14"
-      >
-        <h2
-          id="season-index-heading"
-          className="text-xl sm:text-2xl font-(--font-title) tracking-tight"
-        >
-          기수별 출연자 페이지
-        </h2>
-        <p className="mt-2 text-sm text-base-content/65">
-          1기부터 {latestSeason.seasonNo}기까지 기수별 상세 페이지에서 남녀 출연자
-          프로필과 방영 회차를 확인할 수 있습니다.
-        </p>
-
-        <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SEASONS_DATA.map((season) => (
-            <li key={season.seasonNo}>
-              <Link
-                href={`/season/${season.seasonNo}`}
-                prefetch={false}
-                className="surface-card flex items-baseline justify-between gap-3 rounded-xl px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <span className="font-semibold">
-                  나는 SOLO {season.seasonNo}기 출연자
-                </span>
-                <span className="shrink-0 text-[11px] text-base-content/50">
-                  {season.participants.length}명
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        aria-labelledby="faq-heading"
-        className="max-w-6xl mx-auto px-4 pb-12 mt-12"
-      >
-        <h2
-          id="faq-heading"
-          className="text-xl sm:text-2xl font-(--font-title) tracking-tight mb-4"
-        >
-          자주 묻는 질문
-        </h2>
-        <div className="space-y-2">
-          {FAQ.map((item) => (
-            <details key={item.q} className="surface-card px-4 py-3">
-              <summary className="cursor-pointer font-semibold text-sm sm:text-base">
-                {item.q}
-              </summary>
-              <p className="mt-2 text-sm text-base-content/72">{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
     </>
   );
 }

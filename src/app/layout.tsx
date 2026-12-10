@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { SEASONS_DATA, SHOW_INFO } from "@/entities/participant/server";
 import { SeasonNav } from "@/widgets/season-nav";
+import { toSeasonNavItems } from "@/entities/participant";
 import { getSiteUrl, SITE_NAME } from "@/shared/config/site";
 import ThemeProvider from "@/shared/ui/ThemeProvider";
 import ThemeToggle from "@/shared/ui/ThemeToggle";
@@ -12,6 +13,8 @@ import {
 } from "@/shared/analytics/GoogleTagManager";
 
 const BASE = getSiteUrl();
+// 레이아웃은 모든 페이지에 포함되므로 클라이언트에는 기수 번호만 넘긴다.
+const SEASON_NAV_ITEMS = toSeasonNavItems(SEASONS_DATA);
 
 
 export const metadata: Metadata = {
@@ -70,8 +73,20 @@ export default function RootLayout({
         <GoogleTagManagerScript />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme"))}catch(e){}`,
+            // 저장된 테마 적용. 예전 테마 이름(bumblebee/forest)은 새 이름으로 옮긴다.
+            __html: `try{var t=localStorage.getItem("theme");var m={bumblebee:"solo-light",forest:"solo-dark"};if(m[t]){t=m[t];localStorage.setItem("theme",t)}if(t==="solo-light"||t==="solo-dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`,
           }}
+        />
+        {/* Pretendard: 쓰는 글자만 받는 dynamic subset. 세리프는 하이라이트 인용구용 한 굵기만. */}
+        <link
+          rel="preconnect"
+          href="https://cdn.jsdelivr.net"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -80,83 +95,68 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="app-shell font-(--font-sans)">
+      <body className="app-shell">
         <GoogleTagManagerNoScript />
         <ThemeProvider>
-          <header className="sticky top-0 z-40 border-b border-base-300/70 bg-base-100/85 backdrop-blur-xl">
-            <div className="navbar max-w-6xl mx-auto min-h-16 px-4">
-              <div className="navbar-start">
-                <Link
-                  href="/"
-                  className="btn btn-ghost h-auto min-h-0 px-2 normal-case hover:bg-base-200"
-                >
-                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-primary text-primary-content text-xs font-black shadow-lg">
-                    SOLO
-                  </span>
-                  <span className="text-left">
-                    <strong className="block text-sm sm:text-base tracking-tight font-(--font-title)">
-                      {SITE_NAME}
-                    </strong>
-                    <span className="text-[11px] text-base-content/60">
-                      Fan-curated participant archive
-                    </span>
-                  </span>
-                </Link>
-              </div>
+          <header className="sticky top-0 z-40 border-b hairline bg-base-200">
+            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+              <Link
+                href="/"
+                className="text-[17px] font-extrabold tracking-[-0.03em] text-base-content"
+              >
+                {SITE_NAME}
+              </Link>
 
-              <div className="navbar-end gap-2">
+              <div className="flex items-center gap-1">
                 <ThemeToggle />
-                <SeasonNav seasons={SEASONS_DATA} />
+                <SeasonNav seasons={SEASON_NAV_ITEMS} />
               </div>
             </div>
           </header>
 
           <main>{children}</main>
 
-          <footer className="mt-16 border-t border-base-300/70 bg-base-100/85">
-            <div className="max-w-6xl mx-auto px-4 py-8 text-sm text-base-content/70">
-              <p>
-                본 사이트는 공개된 뉴스 기사 기반의 비공식 아카이브입니다.{" "}
+          <footer className="mt-20 border-t hairline">
+            <div className="mx-auto max-w-6xl px-4 py-10 text-[13px] leading-relaxed text-ink-3 sm:px-6">
+              <p className="font-bold text-ink-2">{SITE_NAME}</p>
+              <p className="mt-2">
+                공개된 뉴스 기사를 바탕으로 정리한 비공식 팬 아카이브입니다.
+                출연자 사진은 초상권 보호를 위해 싣지 않습니다.
+              </p>
+              <p className="mt-1">
+                방송 다시보기는{" "}
                 <a
                   href={SHOW_INFO.officialVod}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="나는 SOLO 공식 VOD (새 탭에서 열림)"
-                  className="link link-primary font-medium"
+                  className="underline underline-offset-2 hover:text-base-content"
                 >
                   나는 SOLO 공식 VOD
                 </a>
-              </p>
-              <p className="mt-1.5">
-                출연자 사진은 초상권 보호를 위해 게재하지 않습니다.
-              </p>
-              <p className="mt-1.5">
-                문의:{" "}
+                에서 볼 수 있습니다. 정정·제보:{" "}
                 <a
                   href="mailto:imsoloarchive@gmail.com"
-                  className="link link-primary font-medium"
+                  className="underline underline-offset-2 hover:text-base-content"
                 >
                   imsoloarchive@gmail.com
                 </a>
               </p>
-              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                <Link href="/about" prefetch={false} className="link link-hover">
+              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
+                <Link href="/about" prefetch={false} className="hover:text-base-content">
                   사이트 소개
                 </Link>
-                <Link href="/privacy" prefetch={false} className="link link-hover">
+                <Link href="/privacy" prefetch={false} className="hover:text-base-content">
                   개인정보처리방침
                 </Link>
-                <Link href="/disclaimer" prefetch={false} className="link link-hover">
+                <Link href="/disclaimer" prefetch={false} className="hover:text-base-content">
                   면책조항
                 </Link>
               </p>
-              {/* <p className="mt-1.5 text-xs">
-                데이터 최종 업데이트: {LAST_UPDATED}
-              </p> */}
             </div>
           </footer>
         </ThemeProvider>

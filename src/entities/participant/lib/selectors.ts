@@ -1,4 +1,5 @@
 import type { Participant, Season } from '../model/schemas';
+import { withJosa } from '@/shared/lib/utils';
 
 /**
  * 기수 번호로 시즌을 조회한다.
@@ -97,4 +98,58 @@ export function getFinalChoiceParticipant(
         candidate.handle === participant.finalChoice,
     ) ?? null
   );
+}
+
+/**
+ * 같은 기수 안에서 앞뒤 출연자를 반환한다. 데이터 순서(남 → 여)를 따르며 양 끝은 순환한다.
+ * 출연자 페이지 하단의 "이전/다음 출연자" 링크에 사용한다.
+ */
+export function getAdjacentParticipants(
+  season: Season,
+  participant: Participant,
+): { prev: Participant | null; next: Participant | null } {
+  const list = season.participants;
+  const idx = list.findIndex(
+    (c) => c.gender === participant.gender && c.handle === participant.handle,
+  );
+  if (idx === -1 || list.length < 2) return { prev: null, next: null };
+  return {
+    prev: list[(idx - 1 + list.length) % list.length],
+    next: list[(idx + 1) % list.length],
+  };
+}
+
+export type FinalChoiceStatus =
+  | { kind: "mutual"; partner: Participant }
+  | { kind: "oneSided"; partner: Participant | null; name: string }
+  | { kind: "none" };
+
+/**
+ * 최종 선택 결과를 분류한다.
+ * - `mutual`: 서로를 선택해 최종 커플
+ * - `oneSided`: 선택했지만 상대는 다른 사람을 선택했거나 선택하지 않음
+ * - `none`: 아무도 선택하지 않음(또는 정보 없음)
+ */
+export function getFinalChoiceStatus(
+  season: Season,
+  participant: Participant,
+): FinalChoiceStatus {
+  if (!participant.finalChoice) return { kind: "none" };
+  const partner = getFinalChoiceParticipant(season, participant);
+  if (partner && partner.finalChoice === participant.handle) {
+    return { kind: "mutual", partner };
+  }
+  return { kind: "oneSided", partner, name: participant.finalChoice };
+}
+
+/** 최종 선택 결과를 한 줄 텍스트로 (메타 description 등) */
+export function formatFinalChoiceText(status: FinalChoiceStatus): string {
+  switch (status.kind) {
+    case "mutual":
+      return `${withJosa(status.partner.handle, "과", "와")} 최종 커플`;
+    case "oneSided":
+      return `${status.name} 선택(커플 불발)`;
+    case "none":
+      return "선택 안 함";
+  }
 }

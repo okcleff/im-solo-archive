@@ -1,9 +1,16 @@
-import type { Participant, Season } from '../model/schemas';
+import type {
+  Participant,
+  ParticipantCardData,
+  ParticipantRef,
+  Season,
+  SeasonCardData,
+  SeasonNavItem,
+} from '../model/schemas';
 
 /**
  * 출연자 상세 페이지 경로를 생성한다.
  */
-export function getParticipantUrl(p: Participant): string {
+export function getParticipantUrl(p: ParticipantRef): string {
   return `/season/${p.seasonNo}/${p.gender.toLowerCase()}/${encodeURIComponent(p.handle)}`;
 }
 
@@ -35,4 +42,41 @@ export function getLatestAirDate(seasons: Season[]): string {
  */
 export function getLatestSeason(seasons: Season[]): Season {
   return seasons.reduce((a, b) => (a.seasonNo > b.seasonNo ? a : b));
+}
+
+/** 서로를 최종 선택한 상대 이름 (최종 커플). 없으면 `null` */
+export function getMutualPartnerName(season: Season, p: Participant): string | null {
+  if (!p.finalChoice) return null;
+  const partner = season.participants.find(
+    (c) => c.gender !== p.gender && c.handle === p.finalChoice,
+  );
+  return partner && partner.finalChoice === p.handle ? partner.handle : null;
+}
+
+/** 카드 렌더링에 필요한 필드만 남긴 출연자 데이터 */
+export function toParticipantCardData(
+  p: Participant,
+  season: Season,
+): ParticipantCardData {
+  return {
+    seasonNo: p.seasonNo,
+    gender: p.gender,
+    handle: p.handle,
+    profile: p.profile,
+    couple: getMutualPartnerName(season, p),
+  };
+}
+
+/** 홈(클라이언트)으로 넘길 경량 시즌 목록 */
+export function toSeasonCardData(seasons: Season[]): SeasonCardData[] {
+  return seasons.map((s) => ({
+    seasonNo: s.seasonNo,
+    label: s.label,
+    participants: s.participants.map((p) => toParticipantCardData(p, s)),
+  }));
+}
+
+/** 기수 내비게이션용 최소 데이터 */
+export function toSeasonNavItems(seasons: Season[]): SeasonNavItem[] {
+  return seasons.map((s) => ({ seasonNo: s.seasonNo }));
 }

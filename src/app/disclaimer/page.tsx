@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getSiteUrl } from "@/shared/config/site";
+import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 
 const BASE = getSiteUrl();
 const CONTACT_EMAIL = "imsoloarchive@gmail.com";
@@ -10,6 +10,12 @@ export const metadata: Metadata = {
   description:
     "나는 SOLO 아카이브는 공개된 정보를 바탕으로 한 비공식 팬 아카이브입니다. 제휴 관계, 저작권, 정보 정정·삭제 안내.",
   alternates: { canonical: `${BASE}/disclaimer` },
+  openGraph: buildOpenGraph({
+    title: "면책조항 및 저작권 안내",
+    description:
+      "나는 SOLO 아카이브는 공개된 정보를 바탕으로 한 비공식 팬 아카이브입니다. 제휴 관계, 저작권, 정보 정정·삭제 안내.",
+    url: `${BASE}/disclaimer`,
+  }),
   robots: { index: true, follow: true },
 };
 
@@ -33,7 +39,7 @@ function Section({
 export default function DisclaimerPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-(--font-title) tracking-tight">
+      <h1 className="text-3xl font-bold tracking-tight">
         면책조항 및 저작권 안내
       </h1>
       <p className="mt-4 text-sm sm:text-base leading-relaxed text-base-content/75">

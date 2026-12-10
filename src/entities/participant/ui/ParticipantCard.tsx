@@ -1,77 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import type { Participant } from "../model/schemas";
-import { formatAgeWithBirthYear } from "../lib/age";
+import type { ParticipantCardData } from "../model/schemas";
 import { getParticipantUrl } from "../lib/helpers";
 import { getCurrentYear } from "@/shared/lib/utils";
 import { trackParticipantCardClick } from "@/shared/analytics/events";
+import GenderMark from "./GenderMark";
 
 interface Props {
-  participant: Participant;
+  participant: ParticipantCardData;
+  /** 여러 기수가 섞인 목록(검색 결과 등)에서만 기수를 표시한다. */
+  showSeason?: boolean;
   onClick?: () => void;
   asLink?: boolean;
   className?: string;
 }
 
+/**
+ * 타이포그래픽 네임 카드. 사진 대신 큰 이름과 직업이 카드의 얼굴이다.
+ */
 export default function ParticipantCard({
   participant: p,
+  showSeason = false,
   onClick,
   asLink = false,
   className = "",
 }: Props) {
   const href = getParticipantUrl(p);
-  const isMale = p.gender === "M";
-  const ageText = formatAgeWithBirthYear(p.profile.birthYear, getCurrentYear());
-  const metaParts = [p.profile.region, ageText].filter(Boolean);
-  const accentBadgeClass = isMale
-    ? "bg-info text-info-content"
-    : "bg-secondary text-secondary-content";
-  const accentBarClass = isMale ? "bg-info" : "bg-secondary";
+  const age = p.profile.birthYear
+    ? getCurrentYear() - p.profile.birthYear + 1
+    : null;
 
   const content = (
     <div
-      className={`surface-card relative overflow-hidden rounded-xl p-4 pl-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${className}`.trim()}
+      className={`surface-card flex h-full flex-col rounded-xl px-3.5 pb-3 pt-3 sm:px-4 sm:pt-3.5 ${className}`.trim()}
     >
-      <span
-        className={`absolute inset-y-0 left-0 w-1 ${accentBarClass}`}
-        aria-hidden="true"
-      />
-
       <div className="flex items-center gap-1.5">
-        <span className="text-[11px] font-semibold text-base-content/50">
-          {p.seasonNo}기
-        </span>
-        <span
-          className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${accentBadgeClass}`}
-        >
-          {isMale ? "남" : "여"}
-        </span>
+        <GenderMark gender={p.gender} />
+        <h3 className="text-[19px] font-extrabold leading-tight tracking-[-0.03em] sm:text-xl">
+          {p.handle}
+        </h3>
+        {showSeason ? (
+          <span className="tabular ml-auto text-xs font-semibold text-ink-3">
+            {p.seasonNo}기
+          </span>
+        ) : null}
       </div>
 
-      <h3 className="mt-1 font-(--font-title) text-xl tracking-tight leading-tight">
-        {p.handle}
-      </h3>
+      <p className="mt-1.5 line-clamp-2 text-[13px] font-medium leading-snug text-ink-2 sm:text-sm">
+        {p.profile.job ?? "직업 미공개"}
+      </p>
 
-      {p.profile.job ? (
-        <p className="mt-2 text-sm text-base-content/70">{p.profile.job}</p>
-      ) : null}
-
-      {metaParts.length > 0 ? (
-        <p className="mt-1 text-[11px] text-base-content/45">
-          {metaParts.join(" · ")}
+      <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+        <p className="tabular truncate text-xs text-ink-3">
+          {[p.profile.region, age ? `${age}세` : null]
+            .filter(Boolean)
+            .join(", ")}
         </p>
-      ) : null}
+        {p.couple ? (
+          <span className="shrink-0 text-xs font-bold text-accent">
+            ♥ {p.couple}
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 
   if (asLink) {
     return (
-      <article>
+      <article className="h-full">
         <Link
           href={href}
           prefetch={false}
-          className="block"
+          className="block h-full rounded-xl"
           onClick={() => trackParticipantCardClick(p.seasonNo, p.handle, p.gender)}
         >
           {content}
@@ -81,7 +82,7 @@ export default function ParticipantCard({
   }
 
   return (
-    <article>
+    <article className="h-full">
       <div
         role="button"
         tabIndex={0}
@@ -96,7 +97,7 @@ export default function ParticipantCard({
           }
         }}
         aria-label={`${p.handle} 상세 정보 보기`}
-        className="cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="h-full cursor-pointer rounded-xl"
       >
         {content}
       </div>

@@ -118,16 +118,21 @@ function tvSeason(base: string, season: Season) {
   };
 }
 
-/** 출연자 상세 페이지의 완전한 Person 노드 */
+/**
+ * 출연자 상세 페이지의 완전한 Person 노드.
+ *
+ * `sameAs`는 "같은 인물의 다른 프로필"만 가리켜야 하므로 인스타그램만 넣고,
+ * 참고 기사는 `subjectOf`(이 인물을 다룬 글)로 분리한다.
+ */
 function person(base: string, p: Participant, summary: string) {
-  const sameAs = [
-    ...p.sources,
-    ...(p.instagram ? [`https://instagram.com/${p.instagram}`] : []),
-  ];
+  const articles = Array.from(new Set([...p.sources, ...p.bioSources])).filter(
+    (url) => !/instagram\.com/.test(url),
+  );
   return {
     "@type": "Person",
     "@id": personId(base, p),
     name: p.handle,
+    alternateName: `나는 SOLO ${p.seasonNo}기 ${p.handle}`,
     gender: p.gender === "M" ? "Male" : "Female",
     birthDate: p.profile.birthYear ? String(p.profile.birthYear) : undefined,
     jobTitle: p.profile.job ?? undefined,
@@ -136,7 +141,11 @@ function person(base: string, p: Participant, summary: string) {
       : undefined,
     description: summary,
     url: `${base}${getParticipantUrl(p)}`,
-    sameAs: sameAs.length > 0 ? sameAs : undefined,
+    sameAs: p.instagram ? [`https://www.instagram.com/${p.instagram}`] : undefined,
+    subjectOf:
+      articles.length > 0
+        ? articles.map((url) => ({ "@type": "CreativeWork", url }))
+        : undefined,
   };
 }
 
@@ -214,13 +223,24 @@ export function buildHomeJsonLd(params: {
   };
 }
 
-/** 기수: TVSeason(actor 연결) + BreadcrumbList */
+/** 기수: TVSeason(actor 연결) + ItemList(출연자) + BreadcrumbList */
 export function buildSeasonJsonLd(params: { base: string; season: Season }) {
   const { base, season } = params;
   return {
     "@context": "https://schema.org",
     "@graph": [
       tvSeason(base, season),
+      {
+        "@type": "ItemList",
+        name: `나는 SOLO ${season.seasonNo}기 출연자 목록`,
+        numberOfItems: season.participants.length,
+        itemListElement: season.participants.map((p, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: `${p.handle} (${p.gender === "M" ? "남" : "여"})`,
+          url: `${base}${getParticipantUrl(p)}`,
+        })),
+      },
       breadcrumb(base, [
         { name: "홈", url: base },
         {
