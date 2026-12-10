@@ -33,7 +33,13 @@ export {
   getSeasonByNo,
   getAdjacentSeasons,
   getSameHandleParticipants,
+  getAdjacentParticipants,
+  getFinalChoiceStatus,
+  formatFinalChoiceText,
+  type FinalChoiceStatus,
 } from './lib/selectors';
+export { getSourceName, getSourceHost } from './lib/sources';
 export { default as ParticipantCard } from './ui/ParticipantCard';
 export { default as ParticipantDetailsSections } from './ui/ParticipantDetailsSections';
+export { default as ParticipantSourceList } from './ui/ParticipantSourceList';
 
