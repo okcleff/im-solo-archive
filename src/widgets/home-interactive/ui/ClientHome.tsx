@@ -7,7 +7,9 @@ import { ParticipantCard } from "@/entities/participant";
 import { SeasonTabs } from "@/features/season-select";
 import { FilterBar, filterParticipants } from "@/features/participant-filter";
 
-const NOTICE_STORAGE_KEY = "notice-dismissed-v1";
+/** v1은 예전 안내 모달의 "다시 보지 않기" 키. 이미 닫은 사용자는 배너도 보지 않는다. */
+const LEGACY_NOTICE_KEY = "notice-dismissed-v1";
+const NOTICE_STORAGE_KEY = "notice-banner-dismissed-v2";
 
 interface Props {
   seasons: SeasonCardData[];
@@ -41,7 +43,7 @@ function ParticipantBoard({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3">
         {participants.map((participant) => (
           <ParticipantCard
             key={`${participant.seasonNo}-${participant.gender}-${participant.handle}`}
@@ -81,12 +83,13 @@ export default function ClientHome({
   const [showNotice, setShowNotice] = useState(false);
 
   useEffect(() => {
-    if (localStorage.getItem(NOTICE_STORAGE_KEY) !== "true") {
-      setShowNotice(true);
-    }
+    const dismissed =
+      localStorage.getItem(NOTICE_STORAGE_KEY) === "true" ||
+      localStorage.getItem(LEGACY_NOTICE_KEY) === "true";
+    if (!dismissed) setShowNotice(true);
   }, []);
 
-  const handleDismissForever = () => {
+  const dismissNotice = () => {
     localStorage.setItem(NOTICE_STORAGE_KEY, "true");
     setShowNotice(false);
   };
@@ -149,8 +152,8 @@ export default function ClientHome({
         {isLatestSeason && !hasQuery ? (
           <p className="rounded-lg border border-base-300 bg-base-200/60 px-4 py-3 text-sm leading-relaxed text-base-content/70">
             <span aria-hidden="true">ⓘ </span>
-            현재 방영 중인 최신 기수 출연자 정보는 해당 기수가
-            종영된 이후 순차적으로 업데이트됩니다.
+            방영 중인 기수는 방송 진행에 따라 출연자 정보가 순차적으로
+            업데이트됩니다.
           </p>
         ) : null}
 
@@ -184,51 +187,32 @@ export default function ClientHome({
         )}
       </div>
 
+      {/* 첫 화면을 가리지 않도록 목록 아래 작은 배너로 안내한다. 하단이라 늦게 나타나도 레이아웃 이동(CLS)이 없다. */}
       {showNotice ? (
-        <div
-          className="modal modal-open px-4"
-          onClick={() => setShowNotice(false)}
+        <aside
+          aria-label="사이트 안내"
+          className="mx-4 mb-10 flex items-start gap-3 rounded-xl border border-base-300 bg-base-200/60 px-4 py-3 text-xs leading-relaxed text-base-content/70 sm:mx-6"
         >
-          <div
-            className="modal-box border border-base-300 bg-base-100"
-            onClick={(e) => e.stopPropagation()}
+          <p className="flex-1">
+            비공식 팬 아카이브로, 출연진 정보에 누락이나 오류가 있을 수
+            있습니다. 정정·제보·제안은{" "}
+            <a
+              href="mailto:imsoloarchive@gmail.com"
+              className="link link-primary break-all"
+            >
+              imsoloarchive@gmail.com
+            </a>
+            으로 보내주세요.
+          </p>
+          <button
+            type="button"
+            onClick={dismissNotice}
+            aria-label="안내 닫기"
+            className="btn btn-ghost btn-xs -mr-1 -mt-0.5 text-base-content/60"
           >
-            <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold">안내</h2>
-              <p className="text-sm leading-relaxed text-base-content/70">
-                이 사이트는{" "}
-                <span className="font-semibold text-base-content">
-                  vibe coding
-                </span>
-                으로 제작된 비공식 팬 아카이브입니다. 출연진 정보에 누락이나
-                오류가 있을 수 있습니다.
-              </p>
-              <p className="text-sm leading-relaxed text-base-content/70">
-                보완·정정·제보 및 사이트 제안사항은 아래 메일로 보내주세요.
-              </p>
-              <a
-                href="mailto:imsoloarchive@gmail.com"
-                className="link link-primary text-sm break-all"
-              >
-                imsoloarchive@gmail.com
-              </a>
-            </div>
-            <div className="modal-action mt-5">
-              <button
-                onClick={handleDismissForever}
-                className="btn btn-outline btn-sm"
-              >
-                다시 보지 않기
-              </button>
-              <button
-                onClick={() => setShowNotice(false)}
-                className="btn btn-primary btn-sm"
-              >
-                닫기
-              </button>
-            </div>
-          </div>
-        </div>
+            ✕
+          </button>
+        </aside>
       ) : null}
     </>
   );

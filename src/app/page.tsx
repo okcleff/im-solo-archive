@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SEASONS_DATA, SHOW_INFO } from "@/entities/participant/server";
-import { buildHomeJsonLd, toSeasonCardData } from "@/entities/participant";
+import {
+  buildHomeJsonLd,
+  getSeasonTheme,
+  toSeasonCardData,
+} from "@/entities/participant";
 import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 import JsonLd from "@/shared/ui/JsonLd";
 import { ClientHome } from "@/widgets/home-interactive";
@@ -22,6 +26,41 @@ export const metadata: Metadata = {
 
 const latestSeason = SEASONS_DATA[0];
 const HOME_SEASONS = toSeasonCardData(SEASONS_DATA);
+
+/** GA4 조회 상위 기수 (2026-09-01 ~ 12-09 기준). 주기적으로 갱신한다. */
+const POPULAR_SEASON_NOS = [7, 22, 16, 23, 1, 10, 28];
+const popularSeasons = POPULAR_SEASON_NOS.filter((no) =>
+  SEASONS_DATA.some((s) => s.seasonNo === no),
+);
+const dolsingSeasons = SEASONS_DATA.filter((s) =>
+  getSeasonTheme(s)?.includes("돌싱"),
+)
+  .map((s) => s.seasonNo)
+  .sort((a, b) => a - b);
+
+function QuickLinks({ label, seasonNos }: { label: string; seasonNos: number[] }) {
+  if (seasonNos.length === 0) return null;
+  return (
+    <div className="flex items-center gap-2">
+      <span className="shrink-0 text-xs font-semibold text-base-content/60">
+        {label}
+      </span>
+      <ul className="-my-1 flex gap-1.5 overflow-x-auto py-1 scrollbar-hide">
+        {seasonNos.map((no) => (
+          <li key={no}>
+            <Link
+              href={`/season/${no}`}
+              prefetch={false}
+              className="btn btn-ghost btn-xs h-7 rounded-full border border-base-300 px-3 font-medium whitespace-nowrap"
+            >
+              {no}기
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 const totalParticipants = SEASONS_DATA.reduce(
   (sum, s) => sum + s.participants.length,
   0,
@@ -77,6 +116,10 @@ export default async function HomePage({ searchParams }: Props) {
           역대 출연자를 기수별로 정리했습니다. 출연자 직업·나이·지역·특징을 한눈에
           검색하고 비교해 보세요.
         </p>
+        <nav aria-label="기수 바로가기" className="mt-3 space-y-1.5">
+          <QuickLinks label="인기 기수" seasonNos={popularSeasons} />
+          <QuickLinks label="돌싱특집" seasonNos={dolsingSeasons} />
+        </nav>
       </header>
 
       <div className="max-w-6xl mx-auto">

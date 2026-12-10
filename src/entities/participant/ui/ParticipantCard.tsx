@@ -31,7 +31,7 @@ export default function ParticipantCard({
 
   const content = (
     <div
-      className={`surface-card relative overflow-hidden rounded-xl p-4 pl-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${className}`.trim()}
+      className={`surface-card relative h-full overflow-hidden rounded-xl p-3 pl-4 sm:p-4 sm:pl-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${className}`.trim()}
     >
       <span
         className={`absolute inset-y-0 left-0 w-1 ${accentBarClass}`}
@@ -49,16 +49,18 @@ export default function ParticipantCard({
         </span>
       </div>
 
-      <h3 className="mt-1 font-(--font-title) text-xl tracking-tight leading-tight">
+      <h3 className="mt-0.5 font-(--font-title) text-lg sm:text-xl tracking-tight leading-tight">
         {p.handle}
       </h3>
 
       {p.profile.job ? (
-        <p className="mt-2 text-sm text-base-content/70">{p.profile.job}</p>
+        <p className="mt-1 truncate text-[13px] text-base-content/70 sm:mt-2 sm:text-sm" title={p.profile.job}>
+          {p.profile.job}
+        </p>
       ) : null}
 
       {metaParts.length > 0 ? (
-        <p className="mt-1 text-[11px] text-base-content/45">
+        <p className="mt-0.5 truncate text-[11px] text-base-content/45 sm:mt-1">
           {metaParts.join(" · ")}
         </p>
       ) : null}
@@ -67,11 +69,11 @@ export default function ParticipantCard({
 
   if (asLink) {
     return (
-      <article>
+      <article className="h-full">
         <Link
           href={href}
           prefetch={false}
-          className="block"
+          className="block h-full"
           onClick={() => trackParticipantCardClick(p.seasonNo, p.handle, p.gender)}
         >
           {content}

@@ -86,8 +86,8 @@ export default async function SeasonPage({ params }: Props) {
         {isLatestSeason ? (
           <p className="rounded-lg border border-base-300 bg-base-200/60 px-4 py-3 text-sm leading-relaxed text-base-content/70">
             <span aria-hidden="true">ⓘ </span>
-            현재 방영 중인 최신 기수 출연자 정보는 해당 기수가
-            종영된 이후 순차적으로 업데이트됩니다.
+            방영 중인 기수는 방송 진행에 따라 출연자 정보가 순차적으로
+            업데이트됩니다.
           </p>
         ) : null}
 
@@ -96,7 +96,7 @@ export default async function SeasonPage({ params }: Props) {
             <h2 className="section-title mb-4 flex items-center gap-2">
               <span className="badge badge-info badge-xs" />남자 출연자 ({males.length}명)
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
               {males.map((p) => (
                 <ParticipantCard key={p.handle} participant={toParticipantCardData(p)} asLink />
               ))}
@@ -109,7 +109,7 @@ export default async function SeasonPage({ params }: Props) {
             <h2 className="section-title mb-4 flex items-center gap-2">
               <span className="badge badge-secondary badge-xs" />여자 출연자 ({females.length}명)
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
               {females.map((p) => (
                 <ParticipantCard key={p.handle} participant={toParticipantCardData(p)} asLink />
               ))}
