@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type {
   SeasonCardData,
   ParticipantCardData,
@@ -18,6 +17,18 @@ const NOTICE_STORAGE_KEY = "notice-banner-dismissed-v2";
 interface Props {
   seasons: SeasonCardData[];
 }
+
+const FILTER_STATE_KEY = "soloHomeFilters";
+
+interface SavedFilters {
+  season: number;
+  gender: string;
+  q: string;
+}
+
+type HistoryStateWithFilters = Record<string, unknown> & {
+  [FILTER_STATE_KEY]?: SavedFilters;
+};
 
 function ParticipantBoard({
   title,
@@ -52,24 +63,28 @@ function ParticipantBoard({
 }
 
 export default function ClientHome({ seasons }: Props) {
-  const pathname = usePathname();
 
-  // 서버(빌드)에서는 기본값(최신 기수·전체·검색어 없음)으로 렌더링하고,
-  // 마운트 후 주소의 ?season=&gender=&q= 를 읽어 상태를 맞춘다.
-  // 덕분에 홈을 정적 페이지로 미리 만들어 둘 수 있다. 뒤로가기로 다시 마운트될 때도 같은 경로로 복원된다.
+  // 서버(빌드)에서는 기본값(최신 기수·전체·검색어 없음)으로 렌더링해 홈을 정적 페이지로 둔다.
+  // 마운트 후 상태를 복원하는 순서:
+  //   1) history.state — 뒤로가기·새로고침 시 마지막 필터 상태
+  //   2) 주소의 ?season=&gender=&q= — 외부 링크·검색엔진 SearchAction 진입
   const [selectedSeasonNo, setSelectedSeasonNo] = useState(seasons[0].seasonNo);
   const [selectedGender, setSelectedGender] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
+    const saved = (window.history.state as HistoryStateWithFilters | null)?.[
+      FILTER_STATE_KEY
+    ];
     const params = new URLSearchParams(window.location.search);
-    const season = Number(params.get("season"));
+    const season = saved?.season ?? Number(params.get("season"));
+    const gender = saved?.gender ?? params.get("gender");
+    const q = saved?.q ?? params.get("q");
+
     if (season && seasons.some((s) => s.seasonNo === season)) {
       setSelectedSeasonNo(season);
     }
-    const gender = params.get("gender");
     if (gender === "M" || gender === "F") setSelectedGender(gender);
-    const q = params.get("q");
     if (q) setSearchQuery(q);
   }, [seasons]);
 
@@ -119,21 +134,21 @@ export default function ClientHome({ seasons }: Props) {
       setSelectedGender(nextGender);
       setSearchQuery(nextQuery);
 
-      const params = new URLSearchParams();
-      if (nextSeasonNo !== seasons[0].seasonNo)
-        params.set("season", String(nextSeasonNo));
-      if (nextGender !== "all") params.set("gender", nextGender);
-      if (nextQuery.trim()) params.set("q", nextQuery);
-
-      const qs = params.toString();
-      // 필터 상태는 클라이언트에만 있으므로 서버 RSC 요청 없이 URL만 갱신한다.
+      // 주소는 바꾸지 않는다. 주소가 바뀌면 GA4가 "브라우저 기록 변경"을
+      // 새 page_view로 세어 탭·필터를 누를 때마다 조회수가 부풀려진다.
+      // 대신 현재 기록 항목의 state에 저장해 뒤로가기·새로고침 때 복원한다.
+      // (Next.js 라우터가 쓰는 기존 state 값은 그대로 유지한다.)
+      const filters: SavedFilters = {
+        season: nextSeasonNo,
+        gender: nextGender,
+        q: nextQuery,
+      };
       window.history.replaceState(
-        null,
+        { ...(window.history.state ?? {}), [FILTER_STATE_KEY]: filters },
         "",
-        qs ? `${pathname}?${qs}` : pathname,
       );
     },
-    [pathname, selectedSeasonNo, selectedGender, searchQuery, seasons],
+    [selectedSeasonNo, selectedGender, searchQuery, seasons],
   );
 
   return (
