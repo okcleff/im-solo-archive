@@ -1,8 +1,13 @@
 import type { Participant } from "../model/schemas";
-import { getSourceName } from "../lib/sources";
+import { getSourceHost, getSourceName } from "../lib/sources";
+import { TrackedAnchor } from "@/shared/ui/TrackedLink";
+import { SOURCE_LINK_CLICK } from "@/shared/analytics/events";
 
 interface Props {
-  participant: Pick<Participant, "sources" | "bioSources">;
+  participant: Pick<
+    Participant,
+    "seasonNo" | "gender" | "handle" | "sources" | "bioSources"
+  >;
 }
 
 /**
@@ -38,7 +43,15 @@ export default function ParticipantSourceList({ participant: p }: Props) {
         const label = (totals.get(name) ?? 0) > 1 ? `${name} ${n}` : name;
         return (
           <li key={url}>
-            <a
+            <TrackedAnchor
+              event={SOURCE_LINK_CLICK}
+              eventParams={{
+                season_no: p.seasonNo,
+                name: p.handle,
+                gender: p.gender,
+                source_name: name,
+                source_host: getSourceHost(url),
+              }}
               href={url}
               target="_blank"
               rel="noopener noreferrer"
@@ -49,7 +62,7 @@ export default function ParticipantSourceList({ participant: p }: Props) {
               <span aria-hidden="true" className="text-base-content/40">
                 ↗
               </span>
-            </a>
+            </TrackedAnchor>
           </li>
         );
       })}

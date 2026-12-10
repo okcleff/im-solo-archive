@@ -22,6 +22,11 @@ import {
 import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
 import { getCurrentYear } from "@/shared/lib/utils";
 import JsonLd from "@/shared/ui/JsonLd";
+import TrackedLink from "@/shared/ui/TrackedLink";
+import {
+  PROFILE_NAV_CLICK,
+  type ProfileNavLinkType,
+} from "@/shared/analytics/events";
 
 interface Props {
   params: Promise<{ seasonNo: string; gender: string; handle: string }>;
@@ -82,6 +87,21 @@ function InstagramIcon({ className }: { className?: string }) {
 
 const SAME_HANDLE_VISIBLE = 10;
 
+type Ref = Pick<Participant, "seasonNo" | "gender" | "handle">;
+
+/** profile_nav_click 이벤트 파라미터 */
+function navParams(from: Ref, to: Ref, linkType: ProfileNavLinkType) {
+  return {
+    link_type: linkType,
+    season_no: from.seasonNo,
+    name: from.handle,
+    gender: from.gender,
+    to_season_no: to.seasonNo,
+    to_name: to.handle,
+    to_gender: to.gender,
+  };
+}
+
 function SummaryItem({
   label,
   children,
@@ -105,20 +125,28 @@ function SummaryItem({
   );
 }
 
-function FinalChoiceValue({ status }: { status: FinalChoiceStatus }) {
+function FinalChoiceValue({
+  from,
+  status,
+}: {
+  from: Ref;
+  status: FinalChoiceStatus;
+}) {
   if (status.kind === "none") {
     return <span className="text-base-content/60">선택 안 함</span>;
   }
   const partner = status.partner;
   const name = status.kind === "mutual" ? status.partner.handle : status.name;
   const nameNode = partner ? (
-    <Link
+    <TrackedLink
       href={getParticipantUrl(partner)}
       prefetch={false}
       className="link link-primary"
+      event={PROFILE_NAV_CLICK}
+      eventParams={navParams(from, partner, "final_choice")}
     >
       {name}
-    </Link>
+    </TrackedLink>
   ) : (
     name
   );
@@ -137,20 +165,26 @@ function FinalChoiceValue({ status }: { status: FinalChoiceStatus }) {
 }
 
 function ParticipantChip({
+  from,
   participant,
+  linkType,
   label,
 }: {
+  from: Ref;
   participant: Participant;
+  linkType: ProfileNavLinkType;
   label: React.ReactNode;
 }) {
   return (
-    <Link
+    <TrackedLink
       href={getParticipantUrl(participant)}
       prefetch={false}
       className="btn btn-ghost btn-sm rounded-full border border-base-300 font-medium whitespace-nowrap"
+      event={PROFILE_NAV_CLICK}
+      eventParams={navParams(from, participant, linkType)}
     >
       {label}
-    </Link>
+    </TrackedLink>
   );
 }
 
@@ -224,7 +258,7 @@ export default async function ParticipantPage({ params }: Props) {
               {p.profile.job ?? "미공개"}
             </SummaryItem>
             <SummaryItem label="최종 선택" wide>
-              <FinalChoiceValue status={finalChoice} />
+              <FinalChoiceValue from={p} status={finalChoice} />
             </SummaryItem>
           </dl>
 
@@ -268,7 +302,9 @@ export default async function ParticipantPage({ params }: Props) {
                 {sameSeasonParticipants.map((candidate) => (
                   <li key={`${candidate.gender}-${candidate.handle}`}>
                     <ParticipantChip
+                      from={p}
                       participant={candidate}
+                      linkType="same_season"
                       label={
                         <>
                           {candidate.handle}
@@ -297,7 +333,9 @@ export default async function ParticipantPage({ params }: Props) {
                 {sameHandleVisible.map((candidate) => (
                   <li key={`${candidate.seasonNo}-${candidate.gender}`}>
                     <ParticipantChip
+                      from={p}
                       participant={candidate}
+                      linkType="same_handle"
                       label={`${candidate.seasonNo}기 ${candidate.handle}`}
                     />
                   </li>
@@ -315,7 +353,9 @@ export default async function ParticipantPage({ params }: Props) {
                     {sameHandleRest.map((candidate) => (
                       <li key={`${candidate.seasonNo}-${candidate.gender}`}>
                         <ParticipantChip
+                          from={p}
                           participant={candidate}
+                          linkType="same_handle"
                           label={`${candidate.seasonNo}기 ${candidate.handle}`}
                         />
                       </li>
@@ -333,9 +373,11 @@ export default async function ParticipantPage({ params }: Props) {
             className="grid grid-cols-2 gap-2"
           >
             {prev ? (
-              <Link
+              <TrackedLink
                 href={getParticipantUrl(prev)}
                 prefetch={false}
+                event={PROFILE_NAV_CLICK}
+                eventParams={navParams(p, prev, "prev")}
                 className="surface-card flex flex-col rounded-xl px-4 py-3"
               >
                 <span className="text-[11px] text-base-content/50">
@@ -347,14 +389,16 @@ export default async function ParticipantPage({ params }: Props) {
                     {prev.gender === "M" ? "남" : "여"}
                   </span>
                 </span>
-              </Link>
+              </TrackedLink>
             ) : (
               <span />
             )}
             {next ? (
-              <Link
+              <TrackedLink
                 href={getParticipantUrl(next)}
                 prefetch={false}
+                event={PROFILE_NAV_CLICK}
+                eventParams={navParams(p, next, "next")}
                 className="surface-card flex flex-col items-end rounded-xl px-4 py-3 text-right"
               >
                 <span className="text-[11px] text-base-content/50">
@@ -366,7 +410,7 @@ export default async function ParticipantPage({ params }: Props) {
                     {next.gender === "M" ? "남" : "여"}
                   </span>
                 </span>
-              </Link>
+              </TrackedLink>
             ) : (
               <span />
             )}
