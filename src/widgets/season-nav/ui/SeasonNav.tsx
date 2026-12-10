@@ -75,14 +75,14 @@ export default function SeasonNav({ seasons, currentSeasonNo }: Props) {
                   onClick={close}
                   className={
                     isCurrent
-                      ? 'btn btn-primary btn-sm h-10 min-h-10 rounded-lg px-0 tabular'
-                      : 'btn btn-ghost btn-sm h-10 min-h-10 rounded-lg border hairline px-0 font-semibold tabular'
+                      ? 'btn btn-primary btn-sm relative h-10 min-h-10 rounded-lg px-0 tabular'
+                      : 'btn btn-ghost btn-sm relative h-10 min-h-10 rounded-lg border hairline px-0 font-semibold tabular'
                   }
                 >
                   {isLatest && !isCurrent ? (
                     <span
                       className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-base-content"
-                      aria-label="최신"
+                      aria-label="최신 기수" title="최신 기수"
                     />
                   ) : null}
                   {s.seasonNo}
