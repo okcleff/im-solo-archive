@@ -39,7 +39,7 @@ function Section({
 export default function DisclaimerPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-(--font-title) tracking-tight">
+      <h1 className="text-3xl font-bold tracking-tight">
         면책조항 및 저작권 안내
       </h1>
       <p className="mt-4 text-sm sm:text-base leading-relaxed text-base-content/75">

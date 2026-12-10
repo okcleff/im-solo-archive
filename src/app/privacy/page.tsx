@@ -44,7 +44,7 @@ function Section({
 export default function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-(--font-title) tracking-tight">
+      <h1 className="text-3xl font-bold tracking-tight">
         개인정보처리방침
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-base-content/70">
