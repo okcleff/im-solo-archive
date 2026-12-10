@@ -1,0 +1,405 @@
+{
+  "seasonNo": 34,
+  "label": "34기 (다둥이 특집)",
+  "episodes": [
+    {
+      "ep": 274,
+      "airDate": "2026-10-07"
+    },
+    {
+      "ep": 275,
+      "airDate": "2026-10-14"
+    },
+    {
+      "ep": 276,
+      "airDate": "2026-10-21"
+    },
+    {
+      "ep": 277,
+      "airDate": "2026-10-28"
+    },
+    {
+      "ep": 278,
+      "airDate": "2026-11-04"
+    },
+    {
+      "ep": 279,
+      "airDate": "2026-11-11"
+    },
+    {
+      "ep": 280,
+      "airDate": "2026-11-18"
+    },
+    {
+      "ep": 281,
+      "airDate": "2026-11-25"
+    },
+    {
+      "ep": 282,
+      "airDate": "2026-12-02"
+    },
+    {
+      "ep": 283,
+      "airDate": "2026-12-09"
+    }
+  ],
+  "participants": [
+    {
+      "seasonNo": 34,
+      "gender": "M",
+      "handle": "영수",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 영수"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1989,
+        "job": "건축사사무소 설계·감리",
+        "region": "충남 천안"
+      },
+      "sources": [
+        "https://www.topstarnews.net/news/articleView.html?idxno=16247754",
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16286672"
+      ],
+      "bio": "누나만 7명인 8남매의 막내로 소개돼 화제를 모았고, 순자가 끓인 콩나물국의 간을 살려내며 가정적인 면모를 보였다. 첫 선택에서 0표를 받았지만 \"나, 순자 님을 좋아하네. 큰일 났다\"며 순자에게 직진했고, 타투에 대한 원칙과 다른 감정이 든다고 털어놨다. 순자의 반응을 사실상 거절로 받아들인 뒤 옥순과 커플룩 슈퍼 데이트에 나서 \"진짜 여자친구랑 데이트하는 것 같아\"라며 설레었지만, 마지막 데이트에서 옥순의 선택을 받지 못해 상철과 '고독정식'을 먹었다. 최종 선택에서는 아무도 선택하지 않았다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://supple.kr/news/cmwmzfdja8afp3msxffyaztdb",
+        "https://www.wikitree.co.kr/articles/1173406",
+        "https://www.wikitree.co.kr/articles/1177905",
+        "https://supple.kr/news/cmx6rdkgb2uxkqv7i5j92w9di",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16297735"
+      ],
+      "finalChoice": null
+    },
+    {
+      "seasonNo": 34,
+      "gender": "M",
+      "handle": "영호",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 영호"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1991,
+        "job": "외국계 증권사 IT 업무",
+        "region": "일본 도쿄"
+      },
+      "sources": [
+        "https://www.topstarnews.net/news/articleView.html?idxno=16247754",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16286672",
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16297735"
+      ],
+      "bio": "첫인상 선택에서 영숙·정숙·순자 세 명의 선택을 받아 최다 득표를 기록했다. 순자와 현숙 사이에서 '5:5'라며 고민했고, 순자와 첫 1:1 데이트를 했지만 확신을 주지 못해 순자가 \"이제 에너지가 제로\"라며 지치기도 했다. 이후 현숙의 슈퍼 데이트권과 손편지를 받으며 가까워졌고, 일본 근무로 인한 장거리 문제에 대해서는 \"제가 노력을 해야 하는 부분\"이라고 밝혔다. 최종 선택에서 \"대화를 할수록 더 궁금해지고 편안한 사람\"이라며 현숙이 건넨 머리핀을 직접 꽂아주고 현숙을 택해 최종 커플이 됐다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://supple.kr/news/cmwmzfdja8afp3msxffyaztdb",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16286672",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16297735",
+        "https://www.joynews24.com/view/2035804",
+        "https://www.mediapen.com/news/view/1143693"
+      ],
+      "finalChoice": "현숙"
+    },
+    {
+      "seasonNo": 34,
+      "gender": "M",
+      "handle": "영식",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 영식"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1988,
+        "job": "글로벌 스포츠 브랜드 SCM(공급망 관리)",
+        "region": "서울 강남"
+      },
+      "sources": [
+        "https://www.topstarnews.net/news/articleView.html?idxno=16247754",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16286672",
+        "https://www.wikitree.co.kr/articles/1166396"
+      ],
+      "bio": "모태 불교 신자로 매일 명상을 하고 도시 생활에 지치면 템플스테이를 간다고 소개해 출연자들을 놀라게 했다. 심야 데이트에서 \"처음에 영숙 님에게 관심이 있었다\"고 고백했고, 커플 사진 미션 1위로 얻은 슈퍼 데이트권을 망설임 없이 영숙에게 쓰며 서로의 마음을 확인했다. 단칸방 시절 이야기를 나누며 공감대를 쌓은 뒤 영숙을 \"참 강한 사람\"이라고 평했고, 최종 선택에서 영숙과 서로를 택해 34기 첫 번째 최종 커플이 됐다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16247754",
+        "https://supple.kr/news/cmwmzfdja8afp3msxffyaztdb",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://supple.kr/news/cmx6rdkgb2uxkqv7i5j92w9di",
+        "https://www.joynews24.com/view/2035804",
+        "https://www.mediapen.com/news/view/1143693"
+      ],
+      "finalChoice": "영숙"
+    },
+    {
+      "seasonNo": 34,
+      "gender": "M",
+      "handle": "영철",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 영철"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1990,
+        "job": "행정직 7급 공무원",
+        "region": "충남 논산"
+      },
+      "sources": [
+        "https://www.topstarnews.net/news/articleView.html?idxno=16247754",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16292760",
+        "https://www.wikitree.co.kr/articles/1166396"
+      ],
+      "bio": "학원 강사 출신으로 작년에 책을 60권 넘게 읽었다고 밝히고, 결혼 후 육아휴직을 써서 직접 아이를 돌보겠다고 해 솔로녀들의 호응을 얻었다. 첫 선택 상대인 현숙에게 공을 들였지만 아침 식사 데이트를 돌연 취소하며 \"안 와도 괜찮을 것 같아\"라고 말해 현숙을 울렸다. 후반부에는 영자의 고백과 옥순의 선택을 받아 2:1 데이트를 했고, \"영자는 결혼 상대로 좋은 사람, 옥순에게는 본능적 끌림\"이라며 고민했다. 최종 선택에서 영자가 꽃다발과 손편지로 마음을 전했지만 \"고민을 끝내기엔 시간이 너무 짧았다\"며 선택을 포기했다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16292760",
+        "https://supple.kr/news/cmwmzfdja8afp3msxffyaztdb",
+        "https://supple.kr/news/cmx6qnt9o0rokqv7i5xsujdmp",
+        "https://www.mediapen.com/news/view/1143693",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16297735"
+      ],
+      "finalChoice": null
+    },
+    {
+      "seasonNo": 34,
+      "gender": "M",
+      "handle": "광수",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 광수"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1991,
+        "job": "부동산 신탁회사 마케팅·분양",
+        "region": "서울 강서구"
+      },
+      "sources": [
+        "https://www.topstarnews.net/news/articleView.html?idxno=16247754",
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://www.wikitree.co.kr/articles/1168149"
+      ],
+      "bio": "새로운 모습을 보여주고 싶어 방송댄스 학원에 다녔다며 자기소개 자리에서 직접 춤을 선보였다. 정숙과의 심야 데이트에서 \"정숙의 텐션을 받아줄 수 있는 건 나밖에 없어\"라고 했다가 방송 분량 욕심을 지적받았고, 이후 애교와 화장·치마 착용을 요구하고 슈퍼 데이트권과 바꿀 명품 가방 가격을 AI에 물어본 사실이 알려지며 정숙의 호감이 떨어졌다. 마지막 날 정숙이 좋아하는 프리지아 꽃다발과 노래 가사를 담은 손편지로 진심을 전하고 최종 선택에서 정숙을 택했지만, 정숙이 선택을 포기해 커플이 되지 못했다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://supple.kr/news/cmwmzfdja8afp3msxffyaztdb",
+        "https://supple.kr/news/cmx6rdkgb2uxkqv7i5j92w9di",
+        "https://supple.kr/news/cmx6qnt9o0rokqv7i5xsujdmp",
+        "https://www.mediapen.com/news/view/1143693",
+        "https://www.joynews24.com/view/2035804"
+      ],
+      "finalChoice": "정숙"
+    },
+    {
+      "seasonNo": 34,
+      "gender": "M",
+      "handle": "상철",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 상철"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1987,
+        "job": "SK하이닉스 HBM 생산라인 설비 유지보수",
+        "region": "충북 청주"
+      },
+      "sources": [
+        "https://www.topstarnews.net/news/articleView.html?idxno=16247754",
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16286672"
+      ],
+      "bio": "34기 최연장자로, 자기소개에서 \"장거리 연애도 너무나 환영한다. 어디든 가겠다\"며 상대가 다른 지역에 살기를 원하면 집을 하나 더 구하겠다고 해 현장을 술렁이게 했다. 순자와의 심야 데이트에서 버건디 립 컬러가 계절에 맞지 않는다고 지적하기도 했고, 순자와 옥순 사이에서 결정을 미루다 두 사람 모두에게 냉랭한 반응을 얻자 \"나는 영호의 그늘에서 살아야 되는 거야\"라고 하소연했다. 마지막 데이트에서 옥순이 영철을 택하자 영수와 '고독정식'을 먹었고, 최종 선택에서는 아무도 선택하지 않았다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1166396",
+        "https://supple.kr/news/cmwmzfdja8afp3msxffyaztdb",
+        "https://www.wikitree.co.kr/articles/1177905",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://supple.kr/news/cmx6rdkgb2uxkqv7i5j92w9di",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16297735"
+      ],
+      "finalChoice": null
+    },
+    {
+      "seasonNo": 34,
+      "gender": "F",
+      "handle": "영숙",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 영숙"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1988,
+        "job": "인테리어 자재 회사 패브릭팀 팀장",
+        "region": "서울"
+      },
+      "sources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16254488",
+        "https://www.wikitree.co.kr/articles/1177905"
+      ],
+      "bio": "8자매 중 막내딸로 조카만 16명이라고 소개했고, 정숙에게 \"언니들이 차에 타지도 않았는데 문을 닫네\"라고 말하는 등 거침없는 화법으로 초반 화제가 됐다. 랜덤 데이트에서 영수와 8남매라는 공통점을 발견했지만 마음에 둔 상대는 영식이라고 밝혔다. 영식과 슈퍼 데이트권을 서로에게 쓰기로 하며 쌍방 호감을 확인했고, 마지막 데이트에서 결혼식에 대한 로망을 나누며 팔짱을 꼈다. 최종 선택에서 영식과 서로를 선택해 34기 첫 번째 최종 커플이 됐다.",
+      "bioSources": [
+        "https://enews.imbc.com/News/ViewAmp/521799",
+        "https://enews.imbc.com/News/ViewAmp/522127",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://www.wikitree.co.kr/articles/1177905",
+        "https://www.mediapen.com/news/view/1143693",
+        "https://isplus.com/article/view/isp202612100004"
+      ],
+      "finalChoice": "영식"
+    },
+    {
+      "seasonNo": 34,
+      "gender": "F",
+      "handle": "정숙",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 정숙"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1993,
+        "job": "회계사",
+        "region": "서울 강남구"
+      },
+      "sources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16254488"
+      ],
+      "bio": "20세 때부터 힙합 동아리 활동을 했다며 광수의 선글라스를 빌려 즉석에서 춤을 춰 눈길을 끌었다. 광수가 애교를 요구하고 다른 여성에게 슈퍼 데이트권을 써달라고 한 사실을 알게 된 뒤 \"내 나이가 30대인데 왜 트레이닝 시켜야 하냐\", \"별로 당신을 꼬시고 싶지 않다\"며 호감이 떨어졌다고 밝혔다. 광수의 프리지아 꽃다발과 손편지에는 \"오늘 제가 느낄 수 있는 호감도의 맥스를 찍은 플러팅\"이라며 기뻐했지만, 마지막 데이트 뒤 호감도가 75~80점에서 30점으로 떨어졌다고 했다. 최종 선택에서 광수가 그를 선택했으나 정숙은 선택하지 않아 커플이 불발됐다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://supple.kr/news/cmx6rdkgb2uxkqv7i5j92w9di",
+        "https://www.mediapen.com/news/view/1143693",
+        "https://isplus.com/article/view/isp202612100004"
+      ],
+      "finalChoice": null
+    },
+    {
+      "seasonNo": 34,
+      "gender": "F",
+      "handle": "순자",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 순자"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1991,
+        "job": "간호사",
+        "region": "서울"
+      },
+      "sources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16254488",
+        "https://www.wikitree.co.kr/articles/1177905"
+      ],
+      "bio": "2남 2녀 중 장녀인 13년 차 간호사로, \"남사친은 0명\"인 집순이라고 소개했고 어르신들에게 인기가 많아 영수의 시누이 일곱 명도 자신을 좋아할 것이라고 답해 환호를 받았다. \"영호 님이 제일 궁금하다\"며 먼저 호감을 드러냈고 첫 1대1 데이트를 했지만, 영호의 확신 없는 태도에 \"이제 에너지가 제로\"라고 털어놨다. 옥순과 자신 사이에서 고민하는 상철에게는 \"지박령처럼 앉아 있으니까 그렇지\"라며 일침을 놓았다. 영호·현숙과의 2대1 데이트에서는 끼어든 기분이었다고 했고, 최종 선택에서는 아무도 선택하지 않았다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.wikitree.co.kr/articles/1173406",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://isplus.com/article/view/isp202612100004",
+        "https://www.mediapen.com/news/view/1143693"
+      ],
+      "finalChoice": null
+    },
+    {
+      "seasonNo": 34,
+      "gender": "F",
+      "handle": "영자",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 영자"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1994,
+        "job": "한방내과 전문의(한의사)",
+        "region": "세종"
+      },
+      "sources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16254488"
+      ],
+      "bio": "창원, 서울, 목포, 익산 등에서 일했다며 \"나그네 같은 삶을 살고 있다. 어디든지 갈 수 있다\"고 자신을 소개했다. 영철에게 \"밀당 하기가 싫다\", \"영철 님으로 정하기로 마음먹었다\"며 직진했지만, 영철이 결정을 미루자 \"난 또 차인 기분이었다\"고 속상함을 드러냈다. 마지막 데이트 선택에서 옥순도 영철을 택해 2대1 데이트가 성사되자 망연자실한 모습을 보였다. 최종 선택 전 영철에게 장미 꽃다발과 다육식물, 눈물로 쓴 손편지를 건네고 끝까지 그를 선택했지만, 영철이 \"고민을 끝내기엔 시간이 너무 짧았다\"며 선택을 포기해 커플은 성사되지 않았다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://supple.kr/news/cmx6qnt9o0rokqv7i5xsujdmp",
+        "https://www.tenasia.co.kr/article/2026120360864",
+        "https://www.mediapen.com/news/view/1143693",
+        "https://isplus.com/article/view/isp202612100004"
+      ],
+      "finalChoice": "영철"
+    },
+    {
+      "seasonNo": 34,
+      "gender": "F",
+      "handle": "옥순",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 옥순"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1993,
+        "job": "임상병리사",
+        "region": "서울 광진구"
+      },
+      "sources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16254488"
+      ],
+      "bio": "11년 차 임상병리사로, 헬스·필라테스·등산을 즐기며 연상은 \"87년생까지 가능할 것 같다\"고 밝혔다. 영수와 상철의 구애를 받았지만 영수와의 슈퍼 데이트에 대해 \"이성적인 호감이 생길 정도는 아니었다\"고 했다. 마지막 데이트 선택에서 상철이 아닌 영철을 택해 영자와 2대1 데이트를 했고, 영자가 자리를 비운 사이 \"나 괜찮으니까 영자를 더 챙겨줘\"라고 말해 송해나에게 \"무시하는 것\"이라는 지적을 받았다. 최종 선택에서는 아무도 선택하지 않았다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://supple.kr/news/cmx6qnt9o0rokqv7i5xsujdmp",
+        "https://www.tenasia.co.kr/article/2026120360864",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16292760",
+        "https://isplus.com/article/view/isp202612100004"
+      ],
+      "finalChoice": null
+    },
+    {
+      "seasonNo": 34,
+      "gender": "F",
+      "handle": "현숙",
+      "photo": {
+        "src": null,
+        "alt": "나는 SOLO 34기 현숙"
+      },
+      "instagram": null,
+      "profile": {
+        "birthYear": 1991,
+        "job": "외국계 제약회사 허가(RA) 업무",
+        "region": "서울 송파구"
+      },
+      "sources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16254488",
+        "https://www.wikitree.co.kr/articles/1177905"
+      ],
+      "bio": "5년째 첼로를 연주한다고 소개했고, 영철이 데이트에서 먹고 싶은 음식을 묻자 \"단백질\"이라고 답해 웃음을 안겼다. 영철이 아침 식사 약속을 갑자기 취소하자 \"내가 그렇게 잘못했나\"라며 눈물을 보였다. 이후 슈퍼 데이트권을 영호에게 쓰며 손편지를 건넸고, 최종 선택에서 자신의 느린 속도를 기다려준 영호를 택했다. 영호가 현숙이 준 머리핀을 직접 꽂아주며 두 번째 최종 커플이 됐다.",
+      "bioSources": [
+        "https://www.wikitree.co.kr/articles/1168149",
+        "https://supple.kr/news/cmwmzfdja8afp3msxffyaztdb",
+        "https://isplus.com/article/view/isp202611260030",
+        "https://www.mediapen.com/news/view/1143693",
+        "https://isplus.com/article/view/isp202612100004"
+      ],
+      "finalChoice": "영호"
+    }
+  ]
+}
