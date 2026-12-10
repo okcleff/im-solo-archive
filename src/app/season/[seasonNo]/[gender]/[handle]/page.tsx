@@ -16,11 +16,14 @@ import {
   getFinalChoiceStatus,
   buildPersonJsonLd,
   ParticipantSourceList,
+  GenderMark,
+  getSeasonTheme,
+  getFirstSentence,
   type Participant,
   type FinalChoiceStatus,
 } from "@/entities/participant";
 import { buildOpenGraph, getSiteUrl } from "@/shared/config/site";
-import { getCurrentYear } from "@/shared/lib/utils";
+import { getCurrentYear, withJosa } from "@/shared/lib/utils";
 import JsonLd from "@/shared/ui/JsonLd";
 import TrackedLink from "@/shared/ui/TrackedLink";
 import {
@@ -102,65 +105,80 @@ function navParams(from: Ref, to: Ref, linkType: ProfileNavLinkType) {
   };
 }
 
-function SummaryItem({
-  label,
-  children,
-  wide = false,
-}: {
-  label: string;
-  children: React.ReactNode;
-  wide?: boolean;
-}) {
+function FactRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div
-      className={`rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 ${
-        wide ? "col-span-2 sm:col-span-1" : ""
-      }`}
-    >
-      <dt className="text-[11px] font-semibold text-base-content/50">{label}</dt>
-      <dd className="mt-0.5 text-sm font-semibold leading-snug break-keep">
-        {children}
-      </dd>
+    <div className="flex gap-4 border-b hairline py-2.5">
+      <dt className="w-10 shrink-0 pt-px text-[13px] text-ink-3">{label}</dt>
+      <dd className="min-w-0 text-[15px] font-semibold leading-snug">{children}</dd>
     </div>
   );
 }
 
-function FinalChoiceValue({
-  from,
-  status,
-}: {
-  from: Ref;
-  status: FinalChoiceStatus;
-}) {
+/**
+ * 최종 선택 블록. 이 프로그램의 결말이라 요약 바로 아래에 둔다.
+ * 강조색(accent)은 서로 선택한 최종 커플에만 쓴다.
+ */
+function FinalChoiceBlock({ p, status }: { p: Participant; status: FinalChoiceStatus }) {
   if (status.kind === "none") {
-    return <span className="text-base-content/60">선택 안 함</span>;
+    return (
+      <div className="rounded-xl border hairline px-4 py-3.5">
+        <p className="text-[13px] text-ink-3">최종 선택</p>
+        <p className="mt-0.5 text-[17px] font-bold">아무도 선택하지 않았어요</p>
+      </div>
+    );
   }
+
   const partner = status.partner;
-  const name = status.kind === "mutual" ? status.partner.handle : status.name;
-  const nameNode = partner ? (
+  const partnerName = status.kind === "mutual" ? status.partner.handle : status.name;
+  const partnerNode = partner ? (
     <TrackedLink
       href={getParticipantUrl(partner)}
       prefetch={false}
-      className="link link-primary"
+      className="underline decoration-2 underline-offset-4 hover:decoration-current"
       event={PROFILE_NAV_CLICK}
-      eventParams={navParams(from, partner, "final_choice")}
+      eventParams={navParams(p, partner, "final_choice")}
     >
-      {name}
+      {partnerName}
     </TrackedLink>
   ) : (
-    name
+    partnerName
   );
+
+  if (status.kind === "mutual") {
+    return (
+      <div className="rounded-xl border-2 border-accent px-4 py-3.5">
+        <p className="text-[13px] font-bold text-accent">최종 커플</p>
+        <p className="mt-1 flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.03em]">
+          <span>{p.handle}</span>
+          <span aria-hidden="true" className="text-[20px] text-accent">
+            ♥
+          </span>
+          <span className="decoration-accent">{partnerNode}</span>
+        </p>
+      </div>
+    );
+  }
+
+  const partnerOutcome = partner
+    ? partner.finalChoice
+      ? `${withJosa(partner.handle, "은", "는")} ${withJosa(partner.finalChoice, "을", "를")} 선택`
+      : `${withJosa(partner.handle, "은", "는")} 아무도 선택하지 않음`
+    : null;
+
   return (
-    <>
-      {nameNode}
-      <span
-        className={`ml-1.5 text-[11px] font-medium ${
-          status.kind === "mutual" ? "text-primary" : "text-base-content/50"
-        }`}
-      >
-        {status.kind === "mutual" ? "♥ 최종 커플" : "커플 불발"}
-      </span>
-    </>
+    <div className="rounded-xl border hairline px-4 py-3.5">
+      <p className="text-[13px] text-ink-3">최종 선택</p>
+      <p className="mt-1 flex items-center gap-2 text-[22px] font-extrabold tracking-[-0.03em]">
+        <span>{p.handle}</span>
+        <span aria-hidden="true" className="text-[16px] text-ink-3">
+          →
+        </span>
+        <span>{partnerNode}</span>
+      </p>
+      <p className="mt-1 text-[13px] text-ink-2">
+        커플 불발{partnerOutcome ? `, ${partnerOutcome}` : ""}
+      </p>
+    </div>
   );
 }
 
@@ -179,7 +197,7 @@ function ParticipantChip({
     <TrackedLink
       href={getParticipantUrl(participant)}
       prefetch={false}
-      className="btn btn-ghost btn-sm rounded-full border border-base-300 font-medium whitespace-nowrap"
+      className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border hairline bg-base-100 px-3.5 text-sm font-semibold hover:border-current"
       event={PROFILE_NAV_CLICK}
       eventParams={navParams(from, participant, linkType)}
     >
@@ -204,6 +222,7 @@ export default async function ParticipantPage({ params }: Props) {
   const base = getSiteUrl();
   const ageText = formatAgeWithBirthYear(p.profile.birthYear, getCurrentYear());
   const finalChoice = getFinalChoiceStatus(season, p);
+  const theme = getSeasonTheme(season);
   const { prev, next } = getAdjacentParticipants(season, p);
   const sameSeasonParticipants = season.participants.filter(
     (candidate) =>
@@ -212,165 +231,162 @@ export default async function ParticipantPage({ params }: Props) {
   const sameHandleParticipants = getSameHandleParticipants(SEASONS_DATA, p);
   const sameHandleVisible = sameHandleParticipants.slice(0, SAME_HANDLE_VISIBLE);
   const sameHandleRest = sameHandleParticipants.slice(SAME_HANDLE_VISIBLE);
+  const lead = p.bio ? getFirstSentence(p.bio) : null;
+  const bioRest = p.bio && lead ? p.bio.slice(p.bio.indexOf(lead) + lead.length).trim() : null;
 
   const jsonLd = buildPersonJsonLd({
     base,
     participant: p,
     summary: buildParticipantDescription(season, p, getCurrentYear()),
   });
-  const isMale = p.gender === "M";
-  const accentBadge = isMale
-    ? "bg-info text-info-content"
-    : "bg-secondary text-secondary-content";
 
   return (
     <>
       <JsonLd data={jsonLd} />
 
-      <section className="px-4 pt-4 sm:pt-10">
-        <div className="mx-auto max-w-3xl">
+      <article className="mx-auto max-w-2xl px-5 pt-5 sm:pt-12">
+        <header>
           <Link
             href={`/season/${p.seasonNo}`}
-            className="btn btn-ghost btn-xs -ml-2 rounded-full px-2 text-base-content/60"
+            className="text-[13px] font-semibold text-ink-2 hover:text-base-content"
           >
-            ← {p.seasonNo}기 출연자 목록
+            ← {p.seasonNo}기{theme ? ` ${theme}` : ""} 출연자
           </Link>
 
-          <div className="mt-2 flex items-center gap-2">
-            <p className="text-sm font-semibold text-base-content/60">
-              나는 SOLO {p.seasonNo}기
-            </p>
-            <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${accentBadge}`}
-            >
-              {isMale ? "남성 출연자" : "여성 출연자"}
+          <h1 className="mt-5 flex items-end gap-3">
+            <span className="display-name text-[76px] sm:text-[104px]">
+              {p.handle}
             </span>
-          </div>
-          <h1 className="mt-1 font-(--font-title) text-4xl tracking-tight text-base-content sm:text-5xl">
-            {p.handle}
+            <span className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-ink-2 sm:mb-3.5">
+              <GenderMark gender={p.gender} />
+              <span className="tabular">{p.seasonNo}기</span>
+              <span className="sr-only">
+                {p.gender === "M" ? "남성" : "여성"} 출연자
+              </span>
+            </span>
           </h1>
 
-          {/* 첫 화면 요약: 모바일 390px 폭에서 나이·직업·지역·최종선택이 한 화면에 보이도록 2열 컴팩트 그리드 */}
-          <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <SummaryItem label="나이">{ageText ?? "미공개"}</SummaryItem>
-            <SummaryItem label="지역">{p.profile.region ?? "미공개"}</SummaryItem>
-            <SummaryItem label="직업" wide>
-              {p.profile.job ?? "미공개"}
-            </SummaryItem>
-            <SummaryItem label="최종 선택" wide>
-              <FinalChoiceValue from={p} status={finalChoice} />
-            </SummaryItem>
+          {/* 검색으로 들어온 사람이 찾는 답(나이·지역·직업·최종 선택)을 첫 화면에 둔다. */}
+          <dl className="mt-5 border-t hairline">
+            <FactRow label="나이">
+              <span className="tabular">{ageText ?? "미공개"}</span>
+            </FactRow>
+            <FactRow label="지역">{p.profile.region ?? "미공개"}</FactRow>
+            <FactRow label="직업">{p.profile.job ?? "미공개"}</FactRow>
           </dl>
 
-          {p.instagram ? (
-            <div className="mt-3">
-              <a
-                href={`https://instagram.com/${p.instagram}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm rounded-full border-base-300 bg-base-100 px-4 shadow-none hover:bg-base-200"
-                aria-label={`${p.handle} 인스타그램 @${p.instagram}`}
-              >
-                <InstagramIcon className="w-3.5 h-3.5" />@{p.instagram}
-              </a>
-            </div>
-          ) : null}
-        </div>
-      </section>
+          <div className="mt-4">
+            <FinalChoiceBlock p={p} status={finalChoice} />
+          </div>
 
-      <div className="max-w-3xl mx-auto px-4 py-5 space-y-4">
+          {p.instagram ? (
+            <a
+              href={`https://instagram.com/${p.instagram}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-base-content"
+              aria-label={`${p.handle} 인스타그램 @${p.instagram}`}
+            >
+              <InstagramIcon className="h-4 w-4" />@{p.instagram}
+            </a>
+          ) : null}
+        </header>
+
         {p.bio ? (
-          <section className="card border border-base-300 bg-base-100 shadow-sm">
-            <div className="card-body p-4 sm:p-6">
-              <h2 className="text-base font-semibold">방송 하이라이트</h2>
-              <p className="mt-1 text-[15px] leading-relaxed text-base-content/85">
-                {p.bio}
-              </p>
-            </div>
+          <section aria-labelledby="highlight-heading" className="mt-10">
+            <h2 id="highlight-heading" className="section-title">
+              방송 하이라이트
+            </h2>
+            <p className="mt-3 font-editorial text-[19px] font-medium leading-[1.7] sm:text-[21px]">
+              {lead}
+            </p>
+            {bioRest ? (
+              <p className="mt-3 text-base leading-[1.8] text-ink-2">{bioRest}</p>
+            ) : null}
           </section>
         ) : null}
 
         {/* 같은 기수 · 동명 출연자로 이어지는 내부 링크.
             출연자 페이지끼리 서로를 참조해 크롤러가 상세 페이지를 순회할 수 있게 한다. */}
         {sameSeasonParticipants.length > 0 ? (
-          <section className="card border border-base-300 bg-base-100 shadow-sm">
-            <div className="card-body p-4 sm:p-6">
-              <h2 className="text-base font-semibold mb-2">
-                {p.seasonNo}기 다른 출연자
-              </h2>
-              <ul className="flex flex-wrap gap-2">
-                {sameSeasonParticipants.map((candidate) => (
-                  <li key={`${candidate.gender}-${candidate.handle}`}>
-                    <ParticipantChip
-                      from={p}
-                      participant={candidate}
-                      linkType="same_season"
-                      label={
-                        <>
-                          {candidate.handle}
-                          <span className="text-[10px] text-base-content/45">
-                            {candidate.gender === "M" ? "남" : "여"}
-                          </span>
-                        </>
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <section aria-labelledby="same-season-heading" className="mt-12">
+            <h2 id="same-season-heading" className="section-title">
+              {p.seasonNo}기 다른 출연자
+            </h2>
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 border-t hairline sm:grid-cols-3">
+              {sameSeasonParticipants.map((candidate) => (
+                <li key={`${candidate.gender}-${candidate.handle}`} className="border-b hairline">
+                  <TrackedLink
+                    href={getParticipantUrl(candidate)}
+                    prefetch={false}
+                    className="group flex flex-col py-2.5"
+                    event={PROFILE_NAV_CLICK}
+                    eventParams={navParams(p, candidate, "same_season")}
+                  >
+                    <span className="flex items-center gap-1.5 font-bold group-hover:underline">
+                      <GenderMark gender={candidate.gender} />
+                      {candidate.handle}
+                    </span>
+                    <span className="mt-0.5 truncate text-xs text-ink-3">
+                      {candidate.profile.job ?? "직업 미공개"}
+                    </span>
+                  </TrackedLink>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
 
         {sameHandleParticipants.length > 0 ? (
-          <section className="card border border-base-300 bg-base-100 shadow-sm">
-            <div className="card-body p-4 sm:p-6">
-              <h2 className="text-base font-semibold">다른 기수 {p.handle}</h2>
-              <p className="mb-2 text-xs text-base-content/55">
-                나는 SOLO는 기수마다 같은 가명을 사용합니다. 동명의 다른 기수
-                출연자를 확인해 보세요.
-              </p>
-              <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
-                {sameHandleVisible.map((candidate) => (
-                  <li key={`${candidate.seasonNo}-${candidate.gender}`}>
-                    <ParticipantChip
-                      from={p}
-                      participant={candidate}
-                      linkType="same_handle"
-                      label={`${candidate.seasonNo}기 ${candidate.handle}`}
-                    />
-                  </li>
-                ))}
-              </ul>
-              {sameHandleRest.length > 0 ? (
-                <details className="group mt-1">
-                  <summary className="cursor-pointer list-none text-xs font-medium text-base-content/60 hover:text-base-content">
-                    <span className="group-open:hidden">
-                      이전 기수 {sameHandleRest.length}명 더보기 ▼
-                    </span>
-                    <span className="hidden group-open:inline">접기 ▲</span>
-                  </summary>
-                  <ul className="mt-2 flex flex-wrap gap-2">
-                    {sameHandleRest.map((candidate) => (
-                      <li key={`${candidate.seasonNo}-${candidate.gender}`}>
-                        <ParticipantChip
-                          from={p}
-                          participant={candidate}
-                          linkType="same_handle"
-                          label={`${candidate.seasonNo}기 ${candidate.handle}`}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </div>
+          <section aria-labelledby="same-handle-heading" className="mt-10">
+            <h2 id="same-handle-heading" className="section-title">
+              역대 {p.handle}
+            </h2>
+            <p className="mt-1 text-[13px] text-ink-3">
+              나는 SOLO는 기수마다 같은 가명을 씁니다. 다른 기수의 {p.handle}도
+              확인해 보세요.
+            </p>
+            <ul className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-hide">
+              {sameHandleVisible.map((candidate) => (
+                <li key={`${candidate.seasonNo}-${candidate.gender}`}>
+                  <ParticipantChip
+                    from={p}
+                    participant={candidate}
+                    linkType="same_handle"
+                    label={<span className="tabular">{candidate.seasonNo}기</span>}
+                  />
+                </li>
+              ))}
+            </ul>
+            {sameHandleRest.length > 0 ? (
+              <details className="group mt-2">
+                <summary className="cursor-pointer list-none text-[13px] font-semibold text-ink-2 hover:text-base-content">
+                  <span className="group-open:hidden">
+                    이전 기수 {sameHandleRest.length}명 더보기
+                  </span>
+                  <span className="hidden group-open:inline">접기</span>
+                </summary>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {sameHandleRest.map((candidate) => (
+                    <li key={`${candidate.seasonNo}-${candidate.gender}`}>
+                      <ParticipantChip
+                        from={p}
+                        participant={candidate}
+                        linkType="same_handle"
+                        label={<span className="tabular">{candidate.seasonNo}기</span>}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
           </section>
         ) : null}
 
         {prev || next ? (
           <nav
             aria-label={`${p.seasonNo}기 출연자 이동`}
-            className="grid grid-cols-2 gap-2"
+            className="mt-12 grid grid-cols-2 border-y hairline"
           >
             {prev ? (
               <TrackedLink
@@ -378,16 +394,12 @@ export default async function ParticipantPage({ params }: Props) {
                 prefetch={false}
                 event={PROFILE_NAV_CLICK}
                 eventParams={navParams(p, prev, "prev")}
-                className="surface-card flex flex-col rounded-xl px-4 py-3"
+                className="group flex flex-col border-r hairline py-4 pr-3"
               >
-                <span className="text-[11px] text-base-content/50">
-                  ← 이전 출연자
-                </span>
-                <span className="font-semibold">
-                  {p.seasonNo}기 {prev.handle}
-                  <span className="ml-1 text-[10px] font-normal text-base-content/45">
-                    {prev.gender === "M" ? "남" : "여"}
-                  </span>
+                <span className="text-xs text-ink-3">이전 출연자</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-lg font-extrabold tracking-[-0.03em] group-hover:underline">
+                  <GenderMark gender={prev.gender} />
+                  {prev.handle}
                 </span>
               </TrackedLink>
             ) : (
@@ -399,16 +411,12 @@ export default async function ParticipantPage({ params }: Props) {
                 prefetch={false}
                 event={PROFILE_NAV_CLICK}
                 eventParams={navParams(p, next, "next")}
-                className="surface-card flex flex-col items-end rounded-xl px-4 py-3 text-right"
+                className="group flex flex-col items-end py-4 pl-3 text-right"
               >
-                <span className="text-[11px] text-base-content/50">
-                  다음 출연자 →
-                </span>
-                <span className="font-semibold">
-                  {p.seasonNo}기 {next.handle}
-                  <span className="ml-1 text-[10px] font-normal text-base-content/45">
-                    {next.gender === "M" ? "남" : "여"}
-                  </span>
+                <span className="text-xs text-ink-3">다음 출연자</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-lg font-extrabold tracking-[-0.03em] group-hover:underline">
+                  <GenderMark gender={next.gender} />
+                  {next.handle}
                 </span>
               </TrackedLink>
             ) : (
@@ -418,18 +426,20 @@ export default async function ParticipantPage({ params }: Props) {
         ) : null}
 
         {p.sources.length + p.bioSources.length > 0 ? (
-          <section className="px-1 pt-2">
-            <h2 className="mb-2 text-sm font-semibold text-base-content/60">
+          <section aria-labelledby="sources-heading" className="mt-10">
+            <h2 id="sources-heading" className="text-[13px] font-semibold text-ink-2">
               출처
             </h2>
-            <ParticipantSourceList participant={p} />
-            <p className="mt-3 text-xs leading-relaxed text-base-content/50">
-              출연자 사진은 초상권 보호를 위해 게재하지 않습니다. 출처 링크에서
-              확인하실 수 있습니다.
+            <div className="mt-2">
+              <ParticipantSourceList participant={p} />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-ink-3">
+              출연자 사진은 초상권 보호를 위해 싣지 않습니다. 출처 기사에서
+              확인할 수 있습니다.
             </p>
           </section>
         ) : null}
-      </div>
+      </article>
     </>
   );
 }

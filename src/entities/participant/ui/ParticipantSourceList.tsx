@@ -56,10 +56,10 @@ export default function ParticipantSourceList({ participant: p }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               title={url}
-              className="inline-flex items-center gap-1 rounded-full border border-base-300 px-3 py-1 text-xs text-base-content/70 hover:border-base-content/30 hover:text-base-content"
+              className="inline-flex items-center gap-1 rounded-full border hairline px-2.5 py-1 text-xs text-ink-2 hover:border-current hover:text-base-content"
             >
               {label}
-              <span aria-hidden="true" className="text-base-content/40">
+              <span aria-hidden="true" className="text-ink-3">
                 ↗
               </span>
             </TrackedAnchor>

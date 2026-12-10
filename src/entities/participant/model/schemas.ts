@@ -59,7 +59,11 @@ export type ShowInfo = z.infer<typeof ShowInfoSchema>;
  * bio·sources 등 무거운 필드를 빼서 RSC payload(HTML 크기)를 줄인다.
  */
 export type ParticipantRef = Pick<Participant, "seasonNo" | "gender" | "handle">;
-export type ParticipantCardData = ParticipantRef & Pick<Participant, "profile">;
+export type ParticipantCardData = ParticipantRef &
+  Pick<Participant, "profile"> & {
+    /** 서로 선택한 최종 커플 상대 이름. 없으면 `null` */
+    couple: string | null;
+  };
 export interface SeasonCardData {
   seasonNo: number;
   label: string;

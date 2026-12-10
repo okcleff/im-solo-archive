@@ -19,6 +19,7 @@ export {
   toParticipantCardData,
   toSeasonCardData,
   toSeasonNavItems,
+  getMutualPartnerName,
 } from './lib/helpers';
 export {
   buildHomeJsonLd,
@@ -41,6 +42,7 @@ export {
 export { getSourceName, getSourceHost } from './lib/sources';
 export {
   getSeasonTheme,
+  getFirstSentence,
   getMutualCouples,
   buildParticipantTitle,
   buildParticipantDescription,
@@ -50,4 +52,6 @@ export {
 export { default as ParticipantCard } from './ui/ParticipantCard';
 export { default as ParticipantDetailsSections } from './ui/ParticipantDetailsSections';
 export { default as ParticipantSourceList } from './ui/ParticipantSourceList';
+export { default as GenderMark } from './ui/GenderMark';
+export { default as CoupleDiagram } from './ui/CoupleDiagram';
 

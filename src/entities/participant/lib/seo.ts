@@ -20,8 +20,15 @@ export function getSeasonTheme(season: Pick<Season, "label">): string | null {
 
 /** 첫 문장만 잘라낸다. */
 export function getFirstSentence(text: string): string {
-  const match = text.match(/^.+?[.!?](?=\s|$)/);
-  return (match ? match[0] : text).trim();
+  // 따옴표 안의 마침표("…살고 있다.")에서 끊지 않도록 따옴표 짝이 맞는 위치에서만 자른다.
+  const end = /[.!?](?=\s|$)/g;
+  let m: RegExpExecArray | null;
+  while ((m = end.exec(text))) {
+    const head = text.slice(0, m.index + 1);
+    const quotes = (head.match(/["“”]/g) ?? []).length;
+    if (quotes % 2 === 0) return head.trim();
+  }
+  return text.trim();
 }
 
 /** 글자 수 상한에 맞춰 자르고 말줄임표를 붙인다. */

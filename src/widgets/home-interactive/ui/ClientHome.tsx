@@ -1,9 +1,13 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { SeasonCardData, ParticipantCardData } from "@/entities/participant";
-import { ParticipantCard } from "@/entities/participant";
+import type {
+  SeasonCardData,
+  ParticipantCardData,
+} from "@/entities/participant";
+import { ParticipantCard, getSeasonTheme } from "@/entities/participant";
 import { SeasonTabs } from "@/features/season-select";
 import { FilterBar, filterParticipants } from "@/features/participant-filter";
 
@@ -20,34 +24,28 @@ interface Props {
 
 function ParticipantBoard({
   title,
-  tone,
   participants,
+  showSeason,
 }: {
   title: string;
-  tone: "info" | "secondary";
   participants: ParticipantCardData[];
+  showSeason: boolean;
 }) {
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span
-            className={`inline-block w-2 h-2 rounded-full ${
-              tone === "info" ? "bg-info" : "bg-secondary"
-            }`}
-          />
-          <h2 className="section-title">{title}</h2>
-        </div>
-        <span className="text-xs text-base-content/45">
-          {participants.length}명
+    <section aria-label={title}>
+      <h2 className="section-title">
+        {title}{" "}
+        <span className="tabular font-semibold text-ink-3">
+          {participants.length}
         </span>
-      </div>
+      </h2>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
         {participants.map((participant) => (
           <ParticipantCard
             key={`${participant.seasonNo}-${participant.gender}-${participant.handle}`}
             participant={participant}
+            showSeason={showSeason}
             asLink
           />
         ))}
@@ -97,11 +95,16 @@ export default function ClientHome({
   const currentSeason =
     seasons.find((s) => s.seasonNo === selectedSeasonNo) ?? seasons[0];
   const isLatestSeason = currentSeason.seasonNo === seasons[0].seasonNo;
+  const seasonTheme = getSeasonTheme(currentSeason);
   const searchScopeParticipants = hasQuery
     ? seasons.flatMap((s) => s.participants)
     : currentSeason.participants;
 
-  const filtered = filterParticipants(searchScopeParticipants, selectedGender, searchQuery);
+  const filtered = filterParticipants(
+    searchScopeParticipants,
+    selectedGender,
+    searchQuery,
+  );
   const males = filtered.filter((p) => p.gender === "M");
   const females = filtered.filter((p) => p.gender === "F");
 
@@ -113,8 +116,7 @@ export default function ClientHome({
           : selectedSeasonNo;
       const nextGender =
         "gender" in updates ? (updates.gender ?? "all") : selectedGender;
-      const nextQuery =
-        "q" in updates ? (updates.q ?? "") : searchQuery;
+      const nextQuery = "q" in updates ? (updates.q ?? "") : searchQuery;
 
       setSelectedSeasonNo(nextSeasonNo);
       setSelectedGender(nextGender);
@@ -128,77 +130,114 @@ export default function ClientHome({
 
       const qs = params.toString();
       // 필터 상태는 클라이언트에만 있으므로 서버 RSC 요청 없이 URL만 갱신한다.
-      window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
+      window.history.replaceState(
+        null,
+        "",
+        qs ? `${pathname}?${qs}` : pathname,
+      );
     },
     [pathname, selectedSeasonNo, selectedGender, searchQuery, seasons],
   );
 
   return (
     <>
-      <SeasonTabs
-        seasons={seasons}
-        selectedSeasonNo={currentSeason.seasonNo}
-        onChange={(no) => updateParams({ season: String(no), q: null })}
-      />
+      <div className="px-5 sm:px-6">
+        <FilterBar
+          gender={selectedGender}
+          query={searchQuery}
+          onGenderChange={(g) => updateParams({ gender: g })}
+          onQueryChange={(q) => updateParams({ q })}
+        />
+      </div>
 
-      <FilterBar
-        gender={selectedGender}
-        query={searchQuery}
-        onGenderChange={(g) => updateParams({ gender: g })}
-        onQueryChange={(q) => updateParams({ q })}
-      />
-
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-14 space-y-8">
-        {isLatestSeason && !hasQuery ? (
-          <p className="rounded-lg border border-base-300 bg-base-200/60 px-4 py-3 text-sm leading-relaxed text-base-content/70">
-            <span aria-hidden="true">ⓘ </span>
-            방영 중인 기수는 방송 진행에 따라 출연자 정보가 순차적으로
-            업데이트됩니다.
-          </p>
-        ) : null}
-
-        {filtered.length === 0 ? (
-          <p className="text-sm text-base-content/55 py-12 text-center">
-            검색 결과가 없습니다.
-          </p>
-        ) : selectedGender === "all" ? (
-          <>
-            {males.length > 0 && (
-              <ParticipantBoard
-                title="남성 출연자"
-                tone="info"
-                participants={males}
-              />
-            )}
-            {females.length > 0 && (
-              <ParticipantBoard
-                title="여성 출연자"
-                tone="secondary"
-                participants={females}
-              />
-            )}
-          </>
-        ) : (
-          <ParticipantBoard
-            title={selectedGender === "M" ? "남성 출연자" : "여성 출연자"}
-            tone={selectedGender === "M" ? "info" : "secondary"}
-            participants={filtered}
+      {/* 기수 칩은 출연자 목록을 보는 동안만 따라온다 (헤더 높이 56px 아래). */}
+      <div>
+        <div className="sticky top-14 z-30 mt-4 border-b hairline bg-base-200 px-5 py-2.5 sm:px-6">
+          <SeasonTabs
+            seasons={seasons}
+            selectedSeasonNo={currentSeason.seasonNo}
+            onChange={(no) => updateParams({ season: String(no), q: null })}
           />
-        )}
+        </div>
+
+        <div className="px-5 pt-6 pb-14 sm:px-6 space-y-10">
+          {hasQuery ? (
+            <p className="text-sm text-ink-2">
+              전체 기수에서 &lsquo;{searchQuery}&rsquo; 검색 결과{" "}
+              <span className="tabular font-bold text-base-content">
+                {filtered.length}명
+              </span>
+            </p>
+          ) : (
+            <div>
+              <p className="tabular text-[28px] font-extrabold tracking-[-0.04em]">
+                {currentSeason.seasonNo}기
+                {seasonTheme ? (
+                  <span className="ml-2 text-lg font-bold tracking-[-0.02em] text-ink-2">
+                    {seasonTheme}
+                  </span>
+                ) : null}
+              </p>
+              <Link
+                href={`/season/${currentSeason.seasonNo}`}
+                prefetch={false}
+                className="mt-0.5 inline-block text-[13px] font-semibold text-ink-2 underline underline-offset-2 hover:text-base-content"
+              >
+                {currentSeason.seasonNo}기 최종 선택 결과 보기
+              </Link>
+              {isLatestSeason ? (
+                <p className="mt-2 text-[13px] text-ink-3">
+                  방영 중인 기수는 방송 진행에 따라 출연자 정보가 순차적으로
+                  업데이트됩니다.
+                </p>
+              ) : null}
+            </div>
+          )}
+
+          {filtered.length === 0 ? (
+            <p className="py-12 text-center text-sm text-ink-2">
+              조건에 맞는 출연자가 없습니다. 이름이나 직업을 다르게 입력해
+              보세요.
+            </p>
+          ) : selectedGender === "all" ? (
+            <>
+              {males.length > 0 && (
+                <ParticipantBoard
+                  title="남자 출연자"
+                  participants={males}
+                  showSeason={hasQuery}
+                />
+              )}
+              {females.length > 0 && (
+                <ParticipantBoard
+                  title="여자 출연자"
+                  participants={females}
+                  showSeason={hasQuery}
+                />
+              )}
+            </>
+          ) : (
+            <ParticipantBoard
+              title={selectedGender === "M" ? "남자 출연자" : "여자 출연자"}
+              participants={filtered}
+              showSeason={hasQuery}
+            />
+          )}
+        </div>
       </div>
 
       {/* 첫 화면을 가리지 않도록 목록 아래 작은 배너로 안내한다. 하단이라 늦게 나타나도 레이아웃 이동(CLS)이 없다. */}
       {showNotice ? (
         <aside
           aria-label="사이트 안내"
-          className="mx-4 mb-10 flex items-start gap-3 rounded-xl border border-base-300 bg-base-200/60 px-4 py-3 text-xs leading-relaxed text-base-content/70 sm:mx-6"
+          className="mx-5 mb-10 flex items-start gap-3 border-y hairline py-3 text-[13px] leading-relaxed text-ink-2 sm:mx-6"
         >
           <p className="flex-1">
-            비공식 팬 아카이브로, 출연진 정보에 누락이나 오류가 있을 수
-            있습니다. 정정·제보·제안은{" "}
+            비공식 팬 아카이브라 출연진 정보에 누락이나 오류가 있을 수 있습니다.
+            정정·제보·제안은{" "}
             <a
               href="mailto:imsoloarchive@gmail.com"
-              className="link link-primary break-all"
+              className="break-all underline underline-offset-2 hover:text-base-content"
             >
               imsoloarchive@gmail.com
             </a>
@@ -208,7 +247,7 @@ export default function ClientHome({
             type="button"
             onClick={dismissNotice}
             aria-label="안내 닫기"
-            className="btn btn-ghost btn-xs -mr-1 -mt-0.5 text-base-content/60"
+            className="-mr-1 h-6 w-6 cursor-pointer text-ink-3 hover:text-base-content"
           >
             ✕
           </button>
