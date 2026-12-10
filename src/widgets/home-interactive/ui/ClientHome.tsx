@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type {
   SeasonCardData,
   ParticipantCardData,
@@ -17,9 +17,6 @@ const NOTICE_STORAGE_KEY = "notice-banner-dismissed-v2";
 
 interface Props {
   seasons: SeasonCardData[];
-  initialSeasonNo: number;
-  initialGender: string;
-  initialQuery: string;
 }
 
 function ParticipantBoard({
@@ -54,27 +51,27 @@ function ParticipantBoard({
   );
 }
 
-export default function ClientHome({
-  seasons,
-  initialSeasonNo,
-  initialGender,
-  initialQuery,
-}: Props) {
+export default function ClientHome({ seasons }: Props) {
   const pathname = usePathname();
 
-  // URL은 history.replaceState로만 갱신되므로, 뒤로가기로 재마운트될 때
-  // 서버 props(이전 값)가 아니라 현재 URL에서 상태를 복원한다.
-  const searchParams = useSearchParams();
-  const [selectedSeasonNo, setSelectedSeasonNo] = useState(() => {
-    const season = searchParams.get("season");
-    return season ? Number(season) : initialSeasonNo;
-  });
-  const [selectedGender, setSelectedGender] = useState(
-    () => searchParams.get("gender") ?? initialGender,
-  );
-  const [searchQuery, setSearchQuery] = useState(
-    () => searchParams.get("q") ?? initialQuery,
-  );
+  // 서버(빌드)에서는 기본값(최신 기수·전체·검색어 없음)으로 렌더링하고,
+  // 마운트 후 주소의 ?season=&gender=&q= 를 읽어 상태를 맞춘다.
+  // 덕분에 홈을 정적 페이지로 미리 만들어 둘 수 있다. 뒤로가기로 다시 마운트될 때도 같은 경로로 복원된다.
+  const [selectedSeasonNo, setSelectedSeasonNo] = useState(seasons[0].seasonNo);
+  const [selectedGender, setSelectedGender] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const season = Number(params.get("season"));
+    if (season && seasons.some((s) => s.seasonNo === season)) {
+      setSelectedSeasonNo(season);
+    }
+    const gender = params.get("gender");
+    if (gender === "M" || gender === "F") setSelectedGender(gender);
+    const q = params.get("q");
+    if (q) setSearchQuery(q);
+  }, [seasons]);
 
   const hasQuery = searchQuery.trim().length > 0;
 

@@ -98,17 +98,12 @@ const homeJsonLd = buildHomeJsonLd({
   faq: FAQ,
 });
 
-interface Props {
-  searchParams: Promise<{ season?: string; gender?: string; q?: string }>;
-}
-
-export default async function HomePage({ searchParams }: Props) {
-  const params = await searchParams;
-  const latestSeasonNo = SEASONS_DATA[0].seasonNo;
-  const initialSeasonNo = Number(params.season ?? latestSeasonNo);
-  const initialGender = params.gender ?? "all";
-  const initialQuery = params.q ?? "";
-
+/**
+ * 홈은 빌드 때 미리 만들어 두는 정적 페이지다.
+ * 주소의 ?season=&gender=&q= 는 서버에서 읽지 않고 ClientHome이 브라우저에서 읽는다
+ * (서버에서 searchParams를 읽으면 매 요청마다 새로 렌더링된다).
+ */
+export default function HomePage() {
   return (
     <>
       <JsonLd data={homeJsonLd} />
@@ -130,12 +125,7 @@ export default async function HomePage({ searchParams }: Props) {
           </nav>
         </header>
 
-        <ClientHome
-          seasons={HOME_SEASONS}
-          initialSeasonNo={initialSeasonNo}
-          initialGender={initialGender}
-          initialQuery={initialQuery}
-        />
+        <ClientHome seasons={HOME_SEASONS} />
 
         {/* 전 기수 페이지로 가는 정적 링크 인덱스.
             기수 탭·출연자 카드는 클라이언트 상태로 동작하므로, 크롤러가 기수별
