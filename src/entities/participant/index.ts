@@ -1,5 +1,25 @@
-export type { Participant, Season, Episode, ShowInfo, Gender, Photo, Profile } from './model/schemas';
-export { getParticipantUrl, getParticipantSummary, getLatestAirDate, getLatestSeason } from './lib/helpers';
+export type {
+  Participant,
+  Season,
+  Episode,
+  ShowInfo,
+  Gender,
+  Photo,
+  Profile,
+  ParticipantRef,
+  ParticipantCardData,
+  SeasonCardData,
+  SeasonNavItem,
+} from './model/schemas';
+export {
+  getParticipantUrl,
+  getParticipantSummary,
+  getLatestAirDate,
+  getLatestSeason,
+  toParticipantCardData,
+  toSeasonCardData,
+  toSeasonNavItems,
+} from './lib/helpers';
 export {
   buildHomeJsonLd,
   buildSeasonJsonLd,

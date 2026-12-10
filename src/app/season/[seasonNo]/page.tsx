@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { SEASONS_DATA, getSeasonByNo, getAdjacentSeasons } from '@/entities/participant/server';
-import { ParticipantCard, buildSeasonJsonLd } from '@/entities/participant';
+import { ParticipantCard, buildSeasonJsonLd, toParticipantCardData } from '@/entities/participant';
 import { getSiteUrl } from '@/shared/config/site';
 import JsonLd from '@/shared/ui/JsonLd';
 
@@ -92,7 +92,7 @@ export default async function SeasonPage({ params }: Props) {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
               {males.map((p) => (
-                <ParticipantCard key={p.handle} participant={p} asLink />
+                <ParticipantCard key={p.handle} participant={toParticipantCardData(p)} asLink />
               ))}
             </div>
           </section>
@@ -105,7 +105,7 @@ export default async function SeasonPage({ params }: Props) {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
               {females.map((p) => (
-                <ParticipantCard key={p.handle} participant={p} asLink />
+                <ParticipantCard key={p.handle} participant={toParticipantCardData(p)} asLink />
               ))}
             </div>
           </section>

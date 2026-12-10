@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { Season, Participant } from "@/entities/participant";
+import type { SeasonCardData, ParticipantCardData } from "@/entities/participant";
 import { ParticipantCard } from "@/entities/participant";
 import { SeasonTabs } from "@/features/season-select";
 import { FilterBar, filterParticipants } from "@/features/participant-filter";
@@ -10,7 +10,7 @@ import { FilterBar, filterParticipants } from "@/features/participant-filter";
 const NOTICE_STORAGE_KEY = "notice-dismissed-v1";
 
 interface Props {
-  seasons: Season[];
+  seasons: SeasonCardData[];
   initialSeasonNo: number;
   initialGender: string;
   initialQuery: string;
@@ -23,7 +23,7 @@ function ParticipantBoard({
 }: {
   title: string;
   tone: "info" | "secondary";
-  participants: Participant[];
+  participants: ParticipantCardData[];
 }) {
   return (
     <section className="space-y-3">

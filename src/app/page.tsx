@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SEASONS_DATA, SHOW_INFO } from "@/entities/participant/server";
-import { buildHomeJsonLd } from "@/entities/participant";
+import { buildHomeJsonLd, toSeasonCardData } from "@/entities/participant";
 import { getSiteUrl } from "@/shared/config/site";
 import JsonLd from "@/shared/ui/JsonLd";
 import { ClientHome } from "@/widgets/home-interactive";
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 };
 
 const latestSeason = SEASONS_DATA[0];
+const HOME_SEASONS = toSeasonCardData(SEASONS_DATA);
 const totalParticipants = SEASONS_DATA.reduce(
   (sum, s) => sum + s.participants.length,
   0,
@@ -80,7 +81,7 @@ export default async function HomePage({ searchParams }: Props) {
 
       <div className="max-w-6xl mx-auto">
         <ClientHome
-          seasons={SEASONS_DATA}
+          seasons={HOME_SEASONS}
           initialSeasonNo={initialSeasonNo}
           initialGender={initialGender}
           initialQuery={initialQuery}

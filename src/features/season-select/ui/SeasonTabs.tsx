@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { Season } from "@/entities/participant";
+import type { SeasonNavItem } from "@/entities/participant";
 import { trackSeasonTabClick } from "@/shared/analytics/events";
 
 interface Props {
-  seasons: Season[];
+  seasons: SeasonNavItem[];
   selectedSeasonNo: number;
   onChange: (seasonNo: number) => void;
 }

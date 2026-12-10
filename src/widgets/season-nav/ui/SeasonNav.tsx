@@ -2,10 +2,10 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import type { Season } from '@/entities/participant';
+import type { SeasonNavItem } from '@/entities/participant';
 
 interface Props {
-  seasons: Season[];
+  seasons: SeasonNavItem[];
   currentSeasonNo?: number;
 }
 

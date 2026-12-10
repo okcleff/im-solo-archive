@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import type { Participant } from "../model/schemas";
+import type { ParticipantCardData } from "../model/schemas";
 import { formatAgeWithBirthYear } from "../lib/age";
 import { getParticipantUrl } from "../lib/helpers";
 import { getCurrentYear } from "@/shared/lib/utils";
 import { trackParticipantCardClick } from "@/shared/analytics/events";
 
 interface Props {
-  participant: Participant;
+  participant: ParticipantCardData;
   onClick?: () => void;
   asLink?: boolean;
   className?: string;

@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { SEASONS_DATA, SHOW_INFO } from "@/entities/participant/server";
 import { SeasonNav } from "@/widgets/season-nav";
+import { toSeasonNavItems } from "@/entities/participant";
 import { getSiteUrl, SITE_NAME } from "@/shared/config/site";
 import ThemeProvider from "@/shared/ui/ThemeProvider";
 import ThemeToggle from "@/shared/ui/ThemeToggle";
@@ -12,6 +13,8 @@ import {
 } from "@/shared/analytics/GoogleTagManager";
 
 const BASE = getSiteUrl();
+// 레이아웃은 모든 페이지에 포함되므로 클라이언트에는 기수 번호만 넘긴다.
+const SEASON_NAV_ITEMS = toSeasonNavItems(SEASONS_DATA);
 
 
 export const metadata: Metadata = {
@@ -110,7 +113,7 @@ export default function RootLayout({
 
               <div className="navbar-end gap-2">
                 <ThemeToggle />
-                <SeasonNav seasons={SEASONS_DATA} />
+                <SeasonNav seasons={SEASON_NAV_ITEMS} />
               </div>
             </div>
           </header>
