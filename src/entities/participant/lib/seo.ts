@@ -5,7 +5,7 @@
  * 실제 데이터가 있는 항목만 키워드로 노출한다.
  */
 import type { Participant, Season } from "../model/schemas";
-import { formatAgeWithBirthYear } from "./age";
+import { formatAgeWithBirthYear, getBroadcastAge } from "./age";
 import {
   formatFinalChoiceText,
   getFinalChoiceStatus,
@@ -66,8 +66,10 @@ export function buildParticipantDescription(
 ): string {
   const gender = p.gender === "M" ? "남" : "여";
   const age = formatAgeWithBirthYear(p.profile.birthYear, currentYear);
+  const broadcastAge = getBroadcastAge(season, p.profile.birthYear, currentYear);
   const facts = [
     age?.replace(" (", "(") ?? null,
+    broadcastAge ? `방송 당시 ${broadcastAge.age}세` : null,
     p.profile.job,
     p.profile.region ? `${p.profile.region} 거주` : null,
   ].filter(Boolean);
