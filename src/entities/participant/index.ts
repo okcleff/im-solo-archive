@@ -27,7 +27,7 @@ export {
   buildPersonJsonLd,
   type FaqItem,
 } from './lib/structured-data';
-export { formatKoreanAge, formatAgeWithBirthYear } from './lib/age';
+export { formatKoreanAge, formatAgeWithBirthYear, getBroadcastAge } from './lib/age';
 export {
   getFinalChoiceParticipant,
   getParticipantByRoute,

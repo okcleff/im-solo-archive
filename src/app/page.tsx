@@ -39,8 +39,11 @@ const seasonIndex = SEASONS_DATA.map((s) => ({
   year: s.episodes[0]?.airDate.slice(0, 4) ?? "",
 }));
 
-/** GA4 조회 상위 기수 (2026-09-01 ~ 12-09 기준). 주기적으로 갱신한다. */
-const POPULAR_SEASON_NOS = [7, 22, 16, 23, 1, 10, 28];
+/**
+ * GA4 조회 상위 7개 기수 (2026-12-01 ~ 12-28 기준). 주기적으로 갱신한다.
+ * 기준: 기수 페이지(/season/N) 조회수 내림차순. 출연자 상세 페이지 조회는 합산하지 않는다.
+ */
+const POPULAR_SEASON_NOS = [22, 16, 10, 1, 28, 29, 7];
 const popularSeasons = POPULAR_SEASON_NOS.filter((no) =>
   SEASONS_DATA.some((s) => s.seasonNo === no),
 );

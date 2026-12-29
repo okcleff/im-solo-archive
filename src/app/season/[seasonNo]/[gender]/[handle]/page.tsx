@@ -9,6 +9,7 @@ import {
 } from "@/entities/participant/server";
 import {
   formatAgeWithBirthYear,
+  getBroadcastAge,
   buildParticipantTitle,
   buildParticipantDescription,
   getParticipantUrl,
@@ -221,6 +222,11 @@ export default async function ParticipantPage({ params }: Props) {
 
   const base = getSiteUrl();
   const ageText = formatAgeWithBirthYear(p.profile.birthYear, getCurrentYear());
+  const broadcastAge = getBroadcastAge(
+    season,
+    p.profile.birthYear,
+    getCurrentYear(),
+  );
   const finalChoice = getFinalChoiceStatus(season, p);
   const theme = getSeasonTheme(season);
   const { prev, next } = getAdjacentParticipants(season, p);
@@ -269,7 +275,15 @@ export default async function ParticipantPage({ params }: Props) {
           {/* 검색으로 들어온 사람이 찾는 답(나이·지역·직업·최종 선택)을 첫 화면에 둔다. */}
           <dl className="mt-5 border-t hairline">
             <FactRow label="나이">
-              <span className="tabular">{ageText ?? "미공개"}</span>
+              <span className="tabular">
+                {broadcastAge ? "현재 " : null}
+                {ageText ?? "미공개"}
+              </span>
+              {broadcastAge ? (
+                <span className="tabular mt-0.5 block text-[13px] font-medium text-ink-2">
+                  방송 당시 {broadcastAge.age}세 ({broadcastAge.year}년)
+                </span>
+              ) : null}
             </FactRow>
             <FactRow label="지역">{p.profile.region ?? "미공개"}</FactRow>
             <FactRow label="직업">{p.profile.job ?? "미공개"}</FactRow>
